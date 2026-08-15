@@ -353,32 +353,25 @@ def create_review(product_id):
 def create_custom_request():
     data = request.get_json() or {}
     name = data.get('name', '').strip()
-    email = data.get('email', '').strip().lower()
-    material = data.get('material', '').strip()
-    quantity = data.get('quantity', 1)
-    file_link = data.get('file_link', '').strip()
+    # Accept 'contact' (email or phone) or legacy 'email' field
+    contact = data.get('contact', '') or data.get('email', '')
+    contact = contact.strip()
     description = data.get('description', '').strip()
 
-    if not name or not email or not validate_email(email):
-        return jsonify({'error': 'Name and a valid email are required'}), 400
+    if not name or not contact:
+        return jsonify({'error': 'Name and contact (email or phone) are required'}), 400
 
     new_req = CustomRequest(
         name=name,
-        email=email,
-        material=material,
-        quantity=quantity,
-        file_link=file_link,
+        email=contact,
+        material='Not specified',
+        quantity=1,
         description=description
     )
     db.session.add(new_req)
     db.session.commit()
 
-
-
-    return jsonify({
-        'message': 'Thank you! Your custom printing request has been received. Our team will contact you shortly.',
-        'request': new_req.to_dict()
-    }), 201
+    return jsonify({'message': 'Thanks! Our team will reach out to you soon.'}), 201
 
 
 @app.route('/api/auth/otp/request', methods=['POST'])
@@ -552,29 +545,6 @@ def remove_from_cart(email):
     db.session.commit()
 
     return jsonify({'message': 'Item removed from cart'}), 200
-
-# --- Custom Request Route ---
-
-@app.route('/api/custom-requests', methods=['POST'])
-def create_custom_request():
-    data = request.get_json() or {}
-    name = data.get('name', '').strip()
-    contact = data.get('contact', '').strip()  # email or phone
-    description = data.get('description', '').strip()
-
-    if not name or not contact:
-        return jsonify({'error': 'Name and contact (email or phone) are required'}), 400
-
-    new_request = CustomRequest(
-        name=name,
-        email=contact,          # store in email field (may be phone)
-        material='Not specified',
-        quantity=1,
-        description=description or ''
-    )
-    db.session.add(new_request)
-    db.session.commit()
-    return jsonify({'message': 'Thanks! Our team will reach out to you soon.'}), 201
 
 # Create DB script runner helper
 @app.cli.command("init-db")

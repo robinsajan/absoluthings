@@ -1,50 +1,124 @@
 @import "tailwindcss";
 
 @theme {
-  --color-on-surface: #1a1c1c;
+  /* ── Neo-Brutalist Color Palette ── */
+  --color-background: #fff9ef;
+  --color-primary-container: #ffd700;
+  --color-secondary-fixed: #ffdbd1;
+  --color-on-primary-container: #705e00;
+  --color-surface-container-low: #fbf3e0;
+  --color-on-secondary-fixed: #3b0900;
+  --color-surface-container-lowest: #ffffff;
+  --color-outline: #7e775f;
+  --color-on-error-container: #93000a;
+  --color-on-primary-fixed: #221b00;
+  --color-secondary-container: #d83900;
+  --color-on-tertiary: #ffffff;
+  --color-outline-variant: #d0c6ab;
+  --color-on-surface-variant: #4d4732;
+  --color-on-tertiary-fixed: #002022;
+  --color-paper-white: #ffffff;
+  --color-tertiary-fixed: #79f5ff;
+  --color-primary-fixed: #ffe16d;
+  --color-error-container: #ffdad6;
+  --color-on-tertiary-container: #006a70;
+  --color-error: #ba1a1a;
+  --color-surface-container: #f6edda;
+  --color-surface-variant: #eae2cf;
+  --color-surface-tint: #705d00;
+  --color-inverse-on-surface: #f9f0dd;
+  --color-inverse-primary: #e9c400;
+  --color-mint-green: #98fb98;
+  --color-inverse-surface: #343024;
+  --color-on-background: #1f1b10;
+  --color-on-surface: #1f1b10;
+  --color-on-tertiary-fixed-variant: #004f54;
   --color-on-primary: #ffffff;
-  --color-surface-variant: #e2e2e2;
-  --color-surface: #f9f9f9;
-  --color-on-surface-variant: #4c4546;
-  --color-on-tertiary-container: #848484;
-  --color-primary: #000000;
-  --color-outline-variant: #cfc4c5;
+  --color-on-error: #ffffff;
+  --color-secondary: #ad2c00;
+  --color-surface-dim: #e1d9c7;
+  --color-tertiary-fixed-dim: #00dbe8;
+  --color-sky-blue: #87ceeb;
+  --color-primary: #705d00;
+  --color-tertiary: #00696f;
+  --color-ink-black: #000000;
+  --color-tertiary-container: #00f1ff;
+  --color-surface-bright: #fff9ef;
+  --color-on-secondary: #ffffff;
+  --color-primary-fixed-dim: #e9c400;
+  --color-surface-container-highest: #eae2cf;
+  --color-secondary-fixed-dim: #ffb5a0;
+  --color-on-secondary-fixed-variant: #872000;
+  --color-surface: #fff9ef;
+  --color-on-primary-fixed-variant: #544600;
 
+  /* ── Typography ── */
+  --font-headline-xl: var(--font-montserrat), sans-serif;
+  --font-headline-lg: var(--font-montserrat), sans-serif;
+  --font-headline-lg-mobile: var(--font-montserrat), sans-serif;
+  --font-headline-md: var(--font-montserrat), sans-serif;
+  --font-button-text: var(--font-montserrat), sans-serif;
+  --font-body-lg: var(--font-work-sans), sans-serif;
+  --font-body-md: var(--font-work-sans), sans-serif;
+  --font-label-bold: var(--font-jetbrains-mono), monospace;
+
+  /* ── Legacy mappings so existing card/drawer classes still work ── */
+  --font-display: var(--font-montserrat), sans-serif;
+  --font-label-caps: var(--font-jetbrains-mono), monospace;
+  --font-body: var(--font-work-sans), sans-serif;
+
+  /* ── Spacing ── */
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 48px;
   --spacing-gutter: 24px;
-  --spacing-container-max: 960px;
-  --spacing-margin-desktop: 64px;
-  --spacing-margin-mobile: 24px;
+  --spacing-stack-sm: 12px;
+  --spacing-stack-md: 32px;
+  --spacing-stack-lg: 80px;
+  --spacing-container-max: 1280px;
 
-  --font-label-caps: var(--font-montserrat), sans-serif;
-  --font-body: var(--font-montserrat), sans-serif;
-  --font-display: var(--font-bodoni-moda), serif;
-
+  /* ── Font Sizes ── */
   --font-size-label-caps: 11px;
+  --font-size-label-bold: 14px;
+  --font-size-body-md: 16px;
+  --font-size-body-lg: 18px;
   --font-size-body: 15px;
+  --font-size-headline-md: 24px;
+  --font-size-headline-lg: 40px;
+  --font-size-headline-lg-mobile: 32px;
+  --font-size-headline-xl: 64px;
+  --font-size-button-text: 16px;
   --font-size-display-sm: 36px;
   --font-size-display-md: 56px;
   --font-size-display-lg: 72px;
+
+  /* ── Border Radius ── */
+  --radius-DEFAULT: 1rem;
+  --radius-lg: 2rem;
+  --radius-xl: 3rem;
+  --radius-full: 9999px;
 }
 
 body {
-  background-color: #f9f9f9;
-  color: #1a1c1c;
+  background-color: #fff9ef;
+  color: #1f1b10;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Utility classes ── */
 @utility hairline {
   height: 1px;
-  background: linear-gradient(90deg, transparent, #1a1c1c 20%, #1a1c1c 80%, transparent);
+  background: linear-gradient(90deg, transparent, #1f1b10 20%, #1f1b10 80%, transparent);
   opacity: 0.15;
 }
 
 @utility hairline-solid {
   height: 1px;
-  background-color: #1a1c1c;
+  background-color: #1f1b10;
   opacity: 0.12;
 }
 
+/* ── Animations ── */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -63,3 +137,7 @@ body {
   animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes toastProgress {
+  from { width: 100%; }
+  to   { width: 0%; }
+}

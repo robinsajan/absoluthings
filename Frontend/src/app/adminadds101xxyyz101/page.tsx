@@ -437,36 +437,44 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col justify-center items-center py-20 bg-surface">
-        <div className="text-primary font-label-caps text-xs animate-pulse tracking-[0.2em] uppercase">
+      <div className="min-h-screen flex flex-col justify-center items-center py-20 bg-background font-body-md">
+        <div className="text-ink-black font-label-bold text-[14px] font-bold animate-pulse tracking-[0.2em] uppercase">
           Verifying Admin Access...
         </div>
       </div>
     );
   }
 
-  // LOGIN SCREEN
+  // ── LOGIN SCREEN ──
   if (!isAuthenticated || !isAdmin) {
     return (
-      <main className="flex-1 flex flex-col justify-center items-center py-16 px-4 bg-surface max-w-[480px] mx-auto w-full">
-        <div className="w-full border border-primary/10 bg-white p-8 md:p-10 shadow-sm flex flex-col">
-          <h1 className="font-display text-[28px] uppercase tracking-normal mb-1 text-center">
-            Secret Admin Portal
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <main className="max-w-[480px] w-full bg-paper-white border-[4px] border-ink-black rounded-[32px] p-8 md:p-10 shadow-[12px_12px_0_0_#000000] relative">
+          {/* Top warning ribbon */}
+          <div className="absolute -top-6 left-6 bg-secondary-container text-paper-white font-label-bold text-[12px] font-bold px-4 py-2 border-[3px] border-ink-black rounded-full shadow-[3px_3px_0_0_#000000] uppercase tracking-wider">
+            Admin Area
+          </div>
+
+          <h1 className="font-headline-lg text-[32px] font-black uppercase tracking-tight mb-2 mt-2 text-ink-black leading-none">
+            Secret Portal
           </h1>
-          <p className="font-body text-xs text-on-surface-variant mb-8 text-center uppercase tracking-widest">
+          <p className="font-label-bold text-[12px] font-bold text-on-surface-variant mb-8 uppercase tracking-widest">
             Absoluthings Catalog Console
           </p>
 
           {authError && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 font-body text-xs text-center">
-              {authError}
+            <div className="mb-6 p-4 bg-error-container border-[3px] border-ink-black text-on-error-container font-body-md text-[14px] rounded-xl flex items-start gap-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="flex-shrink-0 mt-0.5">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span>{authError}</span>
             </div>
           )}
 
           {!otpSent ? (
             <form onSubmit={handleRequestOtp} className="flex flex-col gap-5">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="email" className="font-label-bold text-[12px] font-bold uppercase tracking-wider text-ink-black">
                   Admin Email Address
                 </label>
                 <input
@@ -476,22 +484,22 @@ export default function AdminPage() {
                   placeholder="admin@absoluthings.com"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm focus:outline-none focus:border-primary/40 font-body transition-colors"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors disabled:opacity-50 mt-2 cursor-pointer"
+                className="w-full bg-secondary-container text-paper-white font-button-text text-[15px] font-extrabold py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-50 mt-2 cursor-pointer"
               >
                 {authLoading ? "Sending OTP..." : "Request Admin OTP"}
               </button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="flex flex-col gap-5">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
+              <div className="flex flex-col gap-2">
+                <label className="font-label-bold text-[12px] font-bold uppercase tracking-wider text-ink-black">
                   Verification Code
                 </label>
                 <input
@@ -501,17 +509,17 @@ export default function AdminPage() {
                   placeholder="123456"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
-                  className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm text-center tracking-[0.3em] font-body uppercase focus:outline-none focus:border-primary/40 transition-colors"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-label-bold text-[18px] text-center tracking-[0.4em] bg-background focus:bg-paper-white transition-colors font-bold"
                 />
-                <p className="text-[10px] text-on-surface-variant font-body mt-1">
-                  Sent to <span className="font-medium">{loginEmail}</span>. Check your inbox.
+                <p className="text-[12px] text-on-surface-variant font-body-md mt-1">
+                  Sent to <span className="font-bold text-ink-black">{loginEmail}</span>. Check your inbox.
                 </p>
               </div>
 
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors disabled:opacity-50 mt-2 cursor-pointer"
+                className="w-full bg-ink-black text-paper-white font-button-text text-[15px] font-extrabold py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#ffd700] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-50 mt-2 cursor-pointer"
               >
                 {authLoading ? "Verifying..." : "Verify & Access Panel"}
               </button>
@@ -519,390 +527,399 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setOtpSent(false)}
-                className="text-[11px] font-label-caps text-on-surface-variant tracking-wider uppercase hover:text-primary transition-colors text-center cursor-pointer mt-1"
+                className="text-[13px] font-label-bold text-on-surface-variant tracking-wider uppercase hover:text-secondary-container transition-colors text-center cursor-pointer mt-1"
               >
                 Change Email
               </button>
             </form>
           )}
-        </div>
-      </main>
+        </main>
+      </div>
     );
   }
 
-  // ADMIN DASHBOARD
+  // ── ADMIN DASHBOARD ──
   return (
-    <main className="flex-grow bg-surface w-full">
-      <div className="max-w-[1100px] mx-auto px-6 py-12">
-        
-        {/* Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-primary/10 pb-8 mb-10 gap-4">
-          <div>
-            <h1 className="font-display text-[32px] md:text-[38px] leading-tight uppercase font-bold">
-              Absoluthings
-            </h1>
-            <p className="font-body text-xs text-on-surface-variant tracking-widest uppercase mt-1">
-              Catalog Administration | {userEmail}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="/"
-              className="border border-primary/15 font-label-caps text-[10px] uppercase tracking-wider py-2.5 px-5 hover:bg-surface-variant transition-colors cursor-pointer flex items-center gap-2"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-              </svg>
-              Home
-            </a>
-            <button
-              onClick={handleLogout}
-              className="border border-primary/15 font-label-caps text-[10px] uppercase tracking-wider py-2.5 px-6 hover:bg-primary hover:text-white transition-colors cursor-pointer"
-            >
-              Logout Console
-            </button>
-          </div>
-        </header>
-
-        {/* Catalog Control */}
-        {!isEditing && !isAdding ? (
-          <div>
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="font-display text-xl uppercase tracking-wider">Product Catalog</h2>
-              <button
-                onClick={startAdd}
-                className="bg-primary text-on-primary font-label-caps text-xs py-3 px-6 uppercase tracking-wider hover:bg-on-surface-variant transition-colors cursor-pointer"
+    <div className="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+      <main className="flex-grow w-full">
+        <div className="max-w-[1100px] mx-auto px-margin-mobile lg:px-margin-desktop py-12">
+          
+          {/* Header */}
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-center border-b-[4px] border-ink-black pb-8 mb-10 gap-4">
+            <div>
+              <h1 className="font-headline-xl text-[48px] font-black uppercase leading-none text-ink-black">
+                absoluThings
+              </h1>
+              <p className="font-label-bold text-[12px] font-bold text-secondary-container tracking-widest uppercase mt-2">
+                Catalog Administration | {userEmail}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href="/"
+                className="bg-paper-white border-[3px] border-ink-black font-button-text text-[12px] font-bold uppercase tracking-wider py-2.5 px-5 rounded-full shadow-[3px_3px_0_0_#000000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer flex items-center gap-2"
               >
-                + Add Product
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-ink-black">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                Home
+              </a>
+              <button
+                onClick={handleLogout}
+                className="bg-paper-white border-[3px] border-red-600 text-red-600 font-button-text text-[12px] font-bold uppercase tracking-wider py-2.5 px-6 rounded-full shadow-[3px_3px_0_0_#93000a] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
+              >
+                Logout Console
               </button>
             </div>
+          </header>
 
-            {/* Catalog Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {products.map((prod) => (
-                <div
-                  key={prod.id}
-                  className="border border-primary/10 bg-white p-5 flex gap-5 shadow-sm group hover:border-primary/25 transition-all duration-300 relative"
-                >
-                  <div className="w-24 h-24 bg-surface/50 border border-primary/5 flex-shrink-0 relative overflow-hidden">
-                    {prod.image_url ? (
-                      <img
-                        src={prod.image_url}
-                        alt={prod.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[10px] text-on-surface-variant uppercase font-label-caps tracking-tighter">
-                        No Image
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between">
-                        <h3 className="font-body font-medium text-[15px] leading-snug">{prod.name}</h3>
-                        <span className="font-body text-sm font-semibold">₹{prod.price}</span>
-                      </div>
-                      <p className="font-body text-[11px] text-on-surface-variant mt-1.5 uppercase tracking-wide">
-                        ID: <code className="font-semibold bg-surface px-1">{prod.id}</code> | Size: {prod.size_details || "N/A"}
-                      </p>
-                      
-                      {/* Availability status badge */}
-                      <span
-                        onClick={() => toggleAvailability(prod)}
-                        className={`inline-flex items-center gap-1.5 font-label-caps text-[9px] uppercase tracking-wider font-semibold py-1 px-2.5 rounded-full mt-3 cursor-pointer select-none transition-all duration-200 ${
-                          prod.is_available
-                            ? "bg-green-50 text-green-700 border border-green-200/50"
-                            : "bg-amber-50 text-amber-700 border border-amber-200/50"
-                        }`}
-                        title="Click to toggle status"
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${prod.is_available ? "bg-green-600" : "bg-amber-600"}`}></span>
-                        {prod.is_available ? "Order Now" : "Waiting List / Hidden"}
-                      </span>
-                    </div>
-
-                    <div className="flex gap-4 border-t border-primary/5 pt-3 mt-4">
-                      <button
-                        onClick={() => startEdit(prod)}
-                        className="text-[11px] font-label-caps uppercase tracking-wider font-semibold text-primary hover:text-on-surface-variant transition-colors cursor-pointer"
-                      >
-                        Edit Details
-                      </button>
-                      <button
-                        onClick={() => deleteProduct(prod.id)}
-                        className="text-[11px] font-label-caps uppercase tracking-wider font-semibold text-red-600 hover:text-red-800 transition-colors cursor-pointer"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {products.length === 0 && (
-                <div className="col-span-full border border-dashed border-primary/15 py-16 text-center font-body text-xs text-on-surface-variant uppercase tracking-widest">
-                  No products in database. Add a product above to get started.
-                </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          /* ADD/EDIT FORM CONTAINER */
-          <div className="border border-primary/10 bg-white p-6 md:p-10 shadow-sm">
-            <div className="flex justify-between items-center border-b border-primary/5 pb-5 mb-8">
-              <h2 className="font-display text-xl uppercase tracking-wider">
-                {isAdding ? "Add New Product" : `Edit Product details (${prodId})`}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdding(false);
-                  setIsEditing(false);
-                }}
-                className="font-label-caps text-[10px] uppercase tracking-wider border border-primary/10 py-1.5 px-4 hover:bg-surface transition-colors cursor-pointer"
-              >
-                Back to Catalog
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 font-body text-xs text-center">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSaveProduct} className="flex flex-col gap-6">
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                {/* Left Form Block */}
-                <div className="flex flex-col gap-5">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                      Product Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. BlockIcon: Jesus"
-                      value={prodName}
-                      onChange={(e) => setProdName(e.target.value)}
-                      className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm focus:outline-none focus:border-primary/40 font-body transition-colors"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                        Price (in Rupees)
-                      </label>
-                      <input
-                        type="number"
-                        required
-                        min={0}
-                        placeholder="199"
-                        value={prodPrice || ""}
-                        onChange={(e) => setProdPrice(Number(e.target.value))}
-                        className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm focus:outline-none focus:border-primary/40 font-body transition-colors"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                        Dimensions / Size details
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 60mm Figure"
-                        value={prodSize}
-                        onChange={(e) => setProdSize(e.target.value)}
-                        className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm focus:outline-none focus:border-primary/40 font-body transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 border border-primary/5 bg-surface/20 p-4">
-                    <input
-                      type="checkbox"
-                      id="isAvailable"
-                      checked={prodAvailable}
-                      onChange={(e) => setProdAvailable(e.target.checked)}
-                      className="w-4 h-4 cursor-pointer accent-primary"
-                    />
-                    <label htmlFor="isAvailable" className="font-label-caps text-[11px] uppercase tracking-wider text-on-surface select-none cursor-pointer">
-                      Make available immediately (Order Now status)
-                    </label>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                      Product Description
-                    </label>
-                    <textarea
-                      rows={4}
-                      placeholder="Describe the product details..."
-                      value={prodDesc}
-                      onChange={(e) => setProdDesc(e.target.value)}
-                      className="border border-primary/15 bg-surface/30 py-3 px-4 text-sm focus:outline-none focus:border-primary/40 font-body transition-colors resize-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Right Form Block (Image management) */}
-                <div className="flex flex-col gap-6">
-                  
-                  {/* Primary Image */}
-                  <div className="border border-primary/5 bg-surface/10 p-5 flex flex-col gap-4">
-                    <h3 className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                      Primary Display Image
-                    </h3>
-
-                    <div className="flex gap-4 items-center">
-                      <div className="w-20 h-20 bg-white border border-primary/10 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                        {prodPrimaryImage ? (
-                          <img
-                            src={prodPrimaryImage}
-                            alt="Primary Product display"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[9px] uppercase font-label-caps text-on-surface-variant">Empty</span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="bg-primary text-on-primary font-label-caps text-[9px] uppercase tracking-wider py-2 px-4 hover:bg-on-surface-variant transition-colors cursor-pointer"
-                        >
-                          Upload & Crop Primary Image
-                        </button>
-                        <input
-                          type="file"
-                          ref={fileInputRef}
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleFileChange(e, "primary")}
-                        />
-                        <input
-                          type="text"
-                          placeholder="Or paste external URL"
-                          value={prodPrimaryImage}
-                          onChange={(e) => setProdPrimaryImage(e.target.value)}
-                          className="border border-primary/15 bg-white py-1.5 px-3 text-xs focus:outline-none focus:border-primary/40 font-body w-full max-w-[240px]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Gallery Images */}
-                  <div className="border border-primary/5 bg-surface/10 p-5 flex flex-col gap-4">
-                    <div className="flex justify-between items-center">
-                      <h3 className="font-label-caps text-[10px] uppercase tracking-widest text-on-surface-variant">
-                        Gallery Images
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => galleryFileInputRef.current?.click()}
-                        className="border border-primary/15 text-primary font-label-caps text-[9px] uppercase tracking-wider py-1.5 px-3 hover:bg-primary hover:text-white transition-colors cursor-pointer"
-                      >
-                        + Add Gallery Image
-                      </button>
-                      <input
-                        type="file"
-                        ref={galleryFileInputRef}
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleFileChange(e, "gallery")}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-3">
-                      {prodGalleryImages.map((imgUrl, idx) => (
-                        <div key={idx} className="border border-primary/10 bg-white p-2 relative flex flex-col gap-2 shadow-sm group">
-                          <div className="aspect-square bg-surface flex items-center justify-center overflow-hidden">
-                            <img src={imgUrl} alt={`Gallery ${idx}`} className="w-full h-full object-cover" />
-                          </div>
-                          
-                          <div className="flex flex-col gap-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const input = document.createElement("input");
-                                input.type = "file";
-                                input.accept = "image/*";
-                                input.onchange = (e) => {
-                                  handleFileChange(e as any, "gallery", idx);
-                                };
-                                input.click();
-                              }}
-                              className="text-[8px] font-label-caps uppercase text-center text-primary bg-surface/50 hover:bg-surface py-1 cursor-pointer transition-colors"
-                            >
-                              Edit/Crop
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeGalleryImage(idx)}
-                              className="text-[8px] font-label-caps uppercase text-center text-red-600 bg-red-50 hover:bg-red-100 py-1 cursor-pointer transition-colors"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {prodGalleryImages.length === 0 && (
-                      <p className="text-[10px] text-center text-on-surface-variant uppercase font-label-caps tracking-widest py-3">
-                        No gallery images added yet.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex gap-4 border-t border-primary/5 pt-6 mt-4">
+          {/* Catalog Control list view */}
+          {!isEditing && !isAdding ? (
+            <div>
+              <div className="flex justify-between items-center mb-8">
+                <h2 className="font-headline-lg text-[28px] font-bold uppercase text-ink-black">Product Catalog</h2>
                 <button
-                  type="submit"
-                  disabled={formSaving}
-                  className="bg-primary text-on-primary font-label-caps text-xs py-4 px-8 uppercase tracking-widest hover:bg-on-surface-variant transition-colors disabled:opacity-50 cursor-pointer"
+                  onClick={startAdd}
+                  className="bg-primary-container text-ink-black border-[3px] border-ink-black font-button-text text-[14px] font-extrabold py-3.5 px-6 rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all cursor-pointer"
                 >
-                  {formSaving ? "Saving changes..." : "Save Product Settings"}
+                  + Add Product
                 </button>
+              </div>
+
+              {/* Catalog Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {products.map((prod) => (
+                  <div
+                    key={prod.id}
+                    className="border-[4px] border-ink-black bg-paper-white p-5 rounded-[32px] flex gap-5 shadow-[8px_8px_0_0_#000000] hover:shadow-[4px_4px_0_0_#000000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden"
+                  >
+                    <div className="w-24 h-24 bg-surface-container border-2 border-ink-black rounded-2xl flex-shrink-0 relative overflow-hidden flex items-center justify-center p-1">
+                      {prod.image_url ? (
+                        <img
+                          src={prod.image_url}
+                          alt={prod.name}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[10px] text-on-surface-variant uppercase font-label-bold">
+                          No Image
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start justify-between">
+                          <h3 className="font-headline-md text-[18px] font-bold uppercase text-ink-black leading-tight">{prod.name}</h3>
+                          <span className="font-headline-md text-[18px] font-bold text-ink-black">₹{prod.price}</span>
+                        </div>
+                        <p className="font-label-bold text-[12px] font-bold text-on-surface-variant mt-1.5 uppercase">
+                          ID: <code className="font-bold bg-primary-container px-2 py-0.5 border border-ink-black rounded">{prod.id}</code>
+                          {prod.size_details && ` | Size: ${prod.size_details}`}
+                        </p>
+                        
+                        {/* Availability toggle */}
+                        <div className="mt-3">
+                          <span
+                            onClick={() => toggleAvailability(prod)}
+                            className={`inline-flex items-center gap-1.5 font-label-bold text-[11px] font-bold uppercase py-1.5 px-3 rounded-full border-2 border-ink-black cursor-pointer select-none transition-all duration-200 shadow-[2px_2px_0_0_#000000] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 ${
+                              prod.is_available
+                                ? "bg-mint-green text-ink-black"
+                                : "bg-primary-fixed-dim text-ink-black"
+                            }`}
+                            title="Click to toggle status"
+                          >
+                            <span className={`w-2 h-2 rounded-full border border-ink-black ${prod.is_available ? "bg-ink-black" : "bg-paper-white"}`}></span>
+                            {prod.is_available ? "Order Now" : "Waiting List / Hidden"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-4 border-t-2 border-ink-black/10 pt-3 mt-4">
+                        <button
+                          onClick={() => startEdit(prod)}
+                          className="text-[12px] font-label-bold uppercase text-secondary-container hover:text-ink-black font-bold transition-colors cursor-pointer"
+                        >
+                          Edit Details
+                        </button>
+                        <button
+                          onClick={() => deleteProduct(prod.id)}
+                          className="text-[12px] font-label-bold uppercase text-red-600 hover:text-red-800 font-bold transition-colors cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {products.length === 0 && (
+                  <div className="col-span-full border-[3px] border-dashed border-ink-black/20 rounded-[32px] py-16 text-center font-label-bold text-[14px] font-bold text-on-surface-variant uppercase tracking-widest bg-paper-white">
+                    No products in database. Add a product above to get started.
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* ── ADD/EDIT FORM CONTAINER ── */
+            <div className="border-[4px] border-ink-black bg-paper-white p-6 md:p-10 rounded-[48px] shadow-[12px_12px_0_0_#000000]">
+              <div className="flex justify-between items-center border-b-2 border-ink-black/10 pb-5 mb-8">
+                <h2 className="font-headline-lg text-[24px] font-black uppercase text-ink-black leading-tight">
+                  {isAdding ? "Add New Product" : `Edit Product details (${prodId})`}
+                </h2>
                 <button
                   type="button"
                   onClick={() => {
                     setIsAdding(false);
                     setIsEditing(false);
                   }}
-                  className="border border-primary/15 text-primary font-label-caps text-xs py-4 px-8 uppercase tracking-widest hover:bg-surface transition-colors cursor-pointer"
+                  className="font-button-text text-[11px] font-bold uppercase border-2 border-ink-black py-1.5 px-4 rounded-full hover:bg-primary-container transition-colors cursor-pointer"
                 >
-                  Cancel
+                  Back to Catalog
                 </button>
               </div>
-            </form>
-          </div>
-        )}
-      </div>
 
-      {/* POPUP IMAGE CROPPER MODAL */}
+              {formError && (
+                <div className="mb-6 p-4 bg-error-container border-[3px] border-ink-black text-on-error-container font-body-md text-[14px] rounded-xl text-center">
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveProduct} className="flex flex-col gap-6">
+                
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  
+                  {/* Left Form Block */}
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="prod-name" className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
+                        Product Name
+                      </label>
+                      <input
+                        id="prod-name"
+                        type="text"
+                        required
+                        placeholder="e.g. BlockIcon: Jesus"
+                        value={prodName}
+                        onChange={(e) => setProdName(e.target.value)}
+                        className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="prod-price" className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
+                          Price (in Rupees)
+                        </label>
+                        <input
+                          id="prod-price"
+                          type="number"
+                          required
+                          min={0}
+                          placeholder="199"
+                          value={prodPrice || ""}
+                          onChange={(e) => setProdPrice(Number(e.target.value))}
+                          className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        <label htmlFor="prod-size" className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
+                          Dimensions / Size details
+                        </label>
+                        <input
+                          id="prod-size"
+                          type="text"
+                          placeholder="e.g. 60mm Figure"
+                          value={prodSize}
+                          onChange={(e) => setProdSize(e.target.value)}
+                          className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 border-[3px] border-ink-black bg-primary-container/20 p-4 rounded-2xl">
+                      <input
+                        type="checkbox"
+                        id="isAvailable"
+                        checked={prodAvailable}
+                        onChange={(e) => setProdAvailable(e.target.checked)}
+                        className="w-5 h-5 cursor-pointer accent-ink-black"
+                      />
+                      <label htmlFor="isAvailable" className="font-label-bold text-[12px] font-bold uppercase text-ink-black select-none cursor-pointer">
+                        Make available immediately (Order Now status)
+                      </label>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="prod-desc" className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
+                        Product Description
+                      </label>
+                      <textarea
+                        id="prod-desc"
+                        rows={4}
+                        placeholder="Describe the product details..."
+                        value={prodDesc}
+                        onChange={(e) => setProdDesc(e.target.value)}
+                        className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right Form Block (Image management) */}
+                  <div className="flex flex-col gap-6">
+                    
+                    {/* Primary Image */}
+                    <div className="border-[3px] border-ink-black bg-surface-container/20 p-5 flex flex-col gap-4 rounded-[24px]">
+                      <h3 className="font-label-bold text-[12px] font-bold uppercase text-ink-black">
+                        Primary Display Image
+                      </h3>
+
+                      <div className="flex gap-4 items-center flex-wrap sm:flex-nowrap">
+                        <div className="w-24 h-24 bg-paper-white border-[3px] border-ink-black rounded-2xl flex-shrink-0 flex items-center justify-center overflow-hidden p-1">
+                          {prodPrimaryImage ? (
+                            <img
+                              src={prodPrimaryImage}
+                              alt="Primary Product display"
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-[10px] uppercase font-label-bold text-on-surface-variant">Empty</span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-2 w-full">
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="bg-secondary-container text-paper-white font-button-text text-[12px] font-extrabold uppercase py-2.5 px-4 rounded-xl border-[2px] border-ink-black shadow-[3px_3px_0_0_#000000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer w-fit"
+                          >
+                            Upload & Crop Primary Image
+                          </button>
+                          <input
+                            type="file"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleFileChange(e, "primary")}
+                          />
+                          <input
+                            type="text"
+                            placeholder="Or paste external URL"
+                            value={prodPrimaryImage}
+                            onChange={(e) => setProdPrimaryImage(e.target.value)}
+                            className="w-full px-3 py-2 border-2 border-ink-black rounded-lg text-xs focus:outline-none font-body-md"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Gallery Images */}
+                    <div className="border-[3px] border-ink-black bg-surface-container/20 p-5 flex flex-col gap-4 rounded-[24px]">
+                      <div className="flex justify-between items-center flex-wrap gap-2">
+                        <h3 className="font-label-bold text-[12px] font-bold uppercase text-ink-black">
+                          Gallery Images
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => galleryFileInputRef.current?.click()}
+                          className="bg-paper-white border-[2px] border-ink-black text-ink-black font-button-text text-[11px] font-bold uppercase py-1.5 px-3 rounded-full shadow-[2px_2px_0_0_#000000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all cursor-pointer"
+                        >
+                          + Add Gallery Image
+                        </button>
+                        <input
+                          type="file"
+                          ref={galleryFileInputRef}
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handleFileChange(e, "gallery")}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        {prodGalleryImages.map((imgUrl, idx) => (
+                          <div key={idx} className="border-[3px] border-ink-black bg-paper-white p-2 relative flex flex-col gap-2 rounded-2xl shadow-[3px_3px_0_0_#000000] group">
+                            <div className="aspect-square bg-surface-container flex items-center justify-center overflow-hidden rounded-xl border border-ink-black/10">
+                              <img src={imgUrl} alt={`Gallery ${idx}`} className="w-full h-full object-cover" />
+                            </div>
+                            
+                            <div className="flex flex-col gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const input = document.createElement("input");
+                                  input.type = "file";
+                                  input.accept = "image/*";
+                                  input.onchange = (e) => {
+                                    handleFileChange(e as any, "gallery", idx);
+                                  };
+                                  input.click();
+                                }}
+                                className="text-[10px] font-label-bold uppercase text-center text-ink-black bg-primary-container/30 hover:bg-primary-container py-1 rounded-md border border-ink-black/20 cursor-pointer transition-colors"
+                              >
+                                Edit/Crop
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeGalleryImage(idx)}
+                                className="text-[10px] font-label-bold uppercase text-center text-red-600 bg-red-50 hover:bg-red-100 py-1 rounded-md border border-red-200/50 cursor-pointer transition-colors"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {prodGalleryImages.length === 0 && (
+                        <p className="text-[11px] text-center text-on-surface-variant uppercase font-label-bold py-3">
+                          No gallery images added yet.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-4 border-t-2 border-ink-black/10 pt-6 mt-4">
+                  <button
+                    type="submit"
+                    disabled={formSaving}
+                    className="bg-secondary-container text-paper-white font-button-text text-[15px] font-extrabold py-4 px-8 border-[3px] border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {formSaving ? "Saving changes..." : "Save Product Settings"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAdding(false);
+                      setIsEditing(false);
+                    }}
+                    className="bg-paper-white border-[3px] border-ink-black text-ink-black font-button-text text-[15px] font-extrabold py-4 px-8 rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* ── POPUP IMAGE CROPPER MODAL ── */}
       {cropperOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-primary/10 max-w-[500px] w-full p-6 shadow-xl flex flex-col gap-6">
+          <div className="bg-paper-white border-[4px] border-ink-black max-w-[500px] w-full p-6 shadow-[12px_12px_0_0_#000000] flex flex-col gap-6 rounded-[32px]">
             <div>
-              <h3 className="font-display text-lg uppercase tracking-wider">Crop & Adjust Image</h3>
-              <p className="font-body text-[10px] text-on-surface-variant uppercase tracking-wider mt-0.5">
+              <h3 className="font-headline-md text-[20px] font-bold uppercase text-ink-black">Crop & Adjust Image</h3>
+              <p className="font-label-bold text-[11px] text-on-surface-variant uppercase tracking-wider mt-0.5">
                 Drag to reposition. Use sliders to zoom, rotate, and adjust properties.
               </p>
             </div>
 
             {/* Canvas Crop Container */}
-            <div className="bg-surface border border-primary/5 relative flex items-center justify-center overflow-hidden aspect-square select-none cursor-move">
+            <div className="bg-surface-container border-[3px] border-ink-black rounded-2xl relative flex items-center justify-center overflow-hidden aspect-square select-none cursor-move">
               <canvas
                 ref={canvasRef}
                 width={380}
@@ -920,11 +937,11 @@ export default function AdminPage() {
             </div>
 
             {/* Controls */}
-            <div className="flex flex-col gap-4 font-body text-xs">
+            <div className="flex flex-col gap-4 font-body-md text-[14px]">
               {/* Zoom Slider */}
               <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between">
-                  <span className="font-label-caps text-[9px] uppercase tracking-wider text-on-surface-variant">Zoom</span>
+                <div className="flex justify-between font-label-bold text-[12px] font-bold text-ink-black">
+                  <span className="uppercase tracking-wider">Zoom</span>
                   <span>{Math.round(cropZoom * 100)}%</span>
                 </div>
                 <input
@@ -934,14 +951,14 @@ export default function AdminPage() {
                   step="0.05"
                   value={cropZoom}
                   onChange={(e) => setCropZoom(parseFloat(e.target.value))}
-                  className="w-full accent-primary h-1 bg-surface-variant rounded-lg cursor-pointer"
+                  className="w-full accent-ink-black h-2 bg-surface-container rounded-lg cursor-pointer border border-ink-black"
                 />
               </div>
 
               {/* Rotation Slider */}
               <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between">
-                  <span className="font-label-caps text-[9px] uppercase tracking-wider text-on-surface-variant">Rotation</span>
+                <div className="flex justify-between font-label-bold text-[12px] font-bold text-ink-black">
+                  <span className="uppercase tracking-wider">Rotation</span>
                   <span>{cropRotation}°</span>
                 </div>
                 <input
@@ -951,26 +968,24 @@ export default function AdminPage() {
                   step="1"
                   value={cropRotation}
                   onChange={(e) => setCropRotation(parseInt(e.target.value))}
-                  className="w-full accent-primary h-1 bg-surface-variant rounded-lg cursor-pointer"
+                  className="w-full accent-ink-black h-2 bg-surface-container rounded-lg cursor-pointer border border-ink-black"
                 />
               </div>
-
-
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 border-t border-primary/5 pt-4">
+            <div className="flex gap-3 border-t-2 border-ink-black/10 pt-4">
               <button
                 type="button"
                 onClick={handleCropSave}
-                className="flex-1 bg-primary text-on-primary font-label-caps text-[11px] py-3.5 uppercase tracking-widest hover:bg-on-surface-variant transition-colors cursor-pointer"
+                className="flex-1 bg-secondary-container text-paper-white font-button-text text-[12px] font-extrabold uppercase py-3 border-[2px] border-ink-black rounded-xl shadow-[3px_3px_0_0_#000000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
               >
                 Apply Crop & Upload
               </button>
               <button
                 type="button"
                 onClick={() => setCropperOpen(false)}
-                className="flex-1 border border-primary/15 text-primary font-label-caps text-[11px] py-3.5 uppercase tracking-widest hover:bg-surface transition-colors cursor-pointer"
+                className="flex-1 bg-paper-white border-[2px] border-ink-black text-ink-black font-button-text text-[12px] font-bold uppercase py-3 rounded-xl shadow-[3px_3px_0_0_#000000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all cursor-pointer"
               >
                 Cancel
               </button>
@@ -978,6 +993,6 @@ export default function AdminPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

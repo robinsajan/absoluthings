@@ -553,6 +553,29 @@ def remove_from_cart(email):
 
     return jsonify({'message': 'Item removed from cart'}), 200
 
+# --- Custom Request Route ---
+
+@app.route('/api/custom-requests', methods=['POST'])
+def create_custom_request():
+    data = request.get_json() or {}
+    name = data.get('name', '').strip()
+    contact = data.get('contact', '').strip()  # email or phone
+    description = data.get('description', '').strip()
+
+    if not name or not contact:
+        return jsonify({'error': 'Name and contact (email or phone) are required'}), 400
+
+    new_request = CustomRequest(
+        name=name,
+        email=contact,          # store in email field (may be phone)
+        material='Not specified',
+        quantity=1,
+        description=description or ''
+    )
+    db.session.add(new_request)
+    db.session.commit()
+    return jsonify({'message': 'Thanks! Our team will reach out to you soon.'}), 201
+
 # Create DB script runner helper
 @app.cli.command("init-db")
 def init_db():

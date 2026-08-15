@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
-import { Montserrat, Bodoni_Moda } from "next/font/google";
+import { Montserrat, Work_Sans, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
-  weight: ["300", "400", "500"],
+  weight: ["400", "500", "700", "800", "900"],
 });
 
-const bodoniModa = Bodoni_Moda({
+const workSans = Work_Sans({
   subsets: ["latin"],
-  variable: "--font-bodoni-moda",
-  weight: ["400", "700"],
-  style: ["normal", "italic"]
+  variable: "--font-work-sans",
+  weight: ["400", "500"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  weight: ["700"],
 });
 
 export const metadata: Metadata = {
   title: "ABSOLUTHINGS | Precision 3D Printing & Design",
-  description: "Precision is the bridge between the digital void and physical permanence. Join the waiting list for our custom 3D printed objects and creations.",
+  description:
+    "Precision is the bridge between the digital void and physical permanence. Join the waiting list for our custom 3D printed objects and creations.",
 };
 
 export const viewport = {
@@ -34,9 +40,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${bodoniModa.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${workSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-surface text-on-surface">
+      <body className="min-h-full flex flex-col bg-background text-on-background">
         {children}
         {/* Microsoft Clarity Analytics */}
         <Script
@@ -57,7 +63,7 @@ export default function RootLayout({
           href="https://www.instagram.com/theabsoluthings/"
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed left-0 bottom-24 z-40 flex items-center justify-center w-12 h-12 bg-surface/90 backdrop-blur-md border-y border-r border-primary/15 text-primary hover:bg-primary hover:text-surface transition-all duration-300 md:hidden"
+          className="fixed left-0 bottom-24 z-40 flex items-center justify-center w-12 h-12 bg-paper-white/90 backdrop-blur-md border-y-2 border-r-2 border-ink-black text-ink-black hover:bg-primary-container transition-all duration-300 md:hidden shadow-[3px_3px_0_0_#000000]"
           aria-label="Instagram"
         >
           <svg

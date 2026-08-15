@@ -54,7 +54,7 @@ function StarRating({ rating, interactive = false, onRate }: {
 }) {
   const [hovered, setHovered] = useState(0);
   return (
-    <div className="flex gap-0.5">
+    <div className="flex gap-1">
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
@@ -62,9 +62,9 @@ function StarRating({ rating, interactive = false, onRate }: {
           onClick={() => interactive && onRate && onRate(star)}
           onMouseEnter={() => interactive && setHovered(star)}
           onMouseLeave={() => interactive && setHovered(0)}
-          className={`text-[18px] transition-colors ${
+          className={`text-[20px] transition-colors ${
             interactive ? "cursor-pointer" : "cursor-default"
-          } ${star <= (hovered || rating) ? "text-amber-400" : "text-primary/20"}`}
+          } ${star <= (hovered || rating) ? "text-amber-400 drop-shadow-[1px_1px_0_#000000]" : "text-ink-black/20"}`}
         >
           ★
         </button>
@@ -395,8 +395,8 @@ export default function ProductDetailPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <div className="bg-surface text-on-surface min-h-screen flex items-center justify-center font-body">
-        <p className="font-label-caps text-label-caps animate-pulse uppercase tracking-[0.2em] text-[12px]">
+      <div className="bg-background text-on-background min-h-screen flex items-center justify-center font-body-md">
+        <p className="font-label-bold text-[14px] font-bold animate-pulse uppercase tracking-[0.2em] text-ink-black">
           Loading Product Details...
         </p>
       </div>
@@ -405,14 +405,14 @@ export default function ProductDetailPage({ params }: PageProps) {
 
   if (!product) {
     return (
-      <div className="bg-surface text-on-surface min-h-screen flex flex-col items-center justify-center font-body p-6 text-center">
-        <h2 className="font-display text-[26px] uppercase text-primary mb-4">Product Not Found</h2>
-        <p className="font-body text-on-surface-variant max-w-md mb-8">
+      <div className="bg-background text-on-background min-h-screen flex flex-col items-center justify-center font-body-md p-6 text-center">
+        <h2 className="font-headline-lg text-[32px] font-black uppercase text-ink-black mb-4">Product Not Found</h2>
+        <p className="font-body-md text-[16px] text-on-surface-variant max-w-md mb-8">
           The product you are looking for does not exist or has been removed.
         </p>
         <a
           href="/"
-          className="border border-primary px-6 py-3 font-label-caps text-[11px] uppercase tracking-[0.15em] hover:bg-primary/5 transition-colors"
+          className="bg-primary-container text-ink-black font-button-text text-[14px] font-extrabold uppercase px-6 py-3 rounded-full border-[3px] border-ink-black shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200"
         >
           Return to Catalog
         </a>
@@ -421,115 +421,139 @@ export default function ProductDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="bg-surface text-on-surface min-h-screen flex flex-col font-body">
-      {/* Header */}
-      <header className="w-full fixed top-0 z-50 bg-surface/90 backdrop-blur-sm">
-        <div className="hairline-solid"></div>
-        <div className="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-20 max-w-container-max mx-auto">
-          <a href="/" className="font-display text-[18px] md:text-[20px] uppercase tracking-[0.12em] text-primary hover:opacity-80 transition-opacity">
-            absoluThings
+    <div className="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+
+      {/* ── Header ── */}
+      <header className="fixed top-0 w-full z-50 bg-paper-white border-b-[4px] border-ink-black">
+        <div className="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop flex items-center justify-between">
+          {/* Logo */}
+          <a href="/" className="flex items-center gap-2">
+            <div className="w-10 h-10 bg-primary-container border-2 border-ink-black rounded-lg shadow-[2px_2px_0_0_#000000] flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-ink-black">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <span className="font-headline-md text-[20px] font-extrabold uppercase tracking-tighter text-ink-black">absoluThings</span>
           </a>
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="/products" className="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors uppercase tracking-[0.15em] text-[10px]">
-              Products
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-gutter">
+            <a href="/" className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors">
+              Shop
             </a>
-            <a href="/custom" className="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors uppercase tracking-[0.15em] text-[10px]">
+            <a href="/custom" className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors">
               Custom
             </a>
-            <a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer" className="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors uppercase tracking-[0.15em] text-[10px]">
+            <a
+              href="https://www.instagram.com/theabsoluthings/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors"
+            >
               Instagram
             </a>
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2.5 border border-primary/25 hover:border-primary/60 transition-all duration-300 rounded-sm flex items-center justify-center group"
+              className="relative w-12 h-12 bg-secondary-container border-2 border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] flex items-center justify-center hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
               aria-label="View Orders"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary group-hover:scale-105 transition-transform duration-300">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-secondary-container">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
               </svg>
               {(waitingList.length + pastOrders.length) > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-primary text-on-primary font-display text-[9px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm">
+                <span className="absolute -top-1.5 -right-1.5 bg-ink-black text-paper-white font-label-bold text-[9px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm">
                   {waitingList.length + pastOrders.length}
                 </span>
               )}
             </button>
           </nav>
+
+          {/* Mobile hamburger & cart */}
           <div className="flex md:hidden items-center gap-3">
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 border border-primary/25 hover:border-primary/60 transition-all duration-300 rounded-sm flex items-center justify-center group"
+              className="relative w-12 h-12 bg-secondary-container border-2 border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] flex items-center justify-center hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
               aria-label="View Orders"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-secondary-container">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
               </svg>
               {(waitingList.length + pastOrders.length) > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-on-primary font-display text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold shadow-sm">
+                <span className="absolute -top-1 -right-1 bg-ink-black text-paper-white font-label-bold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold shadow-sm">
                   {waitingList.length + pastOrders.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-primary hover:text-on-surface-variant focus:outline-none p-1 text-[24px]"
+              className="text-ink-black p-1 text-[24px]"
               aria-label="Toggle Menu"
             >
               {isMobileMenuOpen ? "×" : "☰"}
             </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown */}
         {isMobileMenuOpen && (
-          <div className="md:hidden w-full bg-surface border-b border-primary/10 animate-fade-in">
+          <div className="md:hidden w-full bg-paper-white border-t-[4px] border-ink-black animate-fade-in">
             <div className="flex flex-col px-margin-mobile py-6 gap-4">
-              <a href="/" className="font-label-caps text-[12px] text-on-surface-variant hover:text-primary uppercase tracking-[0.15em] py-2 border-b border-primary/5" onClick={() => setIsMobileMenuOpen(false)}>Home</a>
-              <a href="/products" className="font-label-caps text-[12px] text-on-surface-variant hover:text-primary uppercase tracking-[0.15em] py-2 border-b border-primary/5" onClick={() => setIsMobileMenuOpen(false)}>Products</a>
-              <a href="/custom" className="font-label-caps text-[12px] text-on-surface-variant hover:text-primary uppercase tracking-[0.15em] py-2 border-b border-primary/5" onClick={() => setIsMobileMenuOpen(false)}>Custom Printing</a>
-              <a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer" className="font-label-caps text-[12px] text-on-surface-variant hover:text-primary uppercase tracking-[0.15em] py-2 border-b border-primary/5" onClick={() => setIsMobileMenuOpen(false)}>Instagram</a>
+              <a href="/" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
+                Shop
+              </a>
+              <a href="/custom" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
+                Custom Printing
+              </a>
+              <a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer" className="font-button-text text-[14px] font-extrabold uppercase py-2 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
+                Instagram
+              </a>
             </div>
           </div>
         )}
-        <div className="hairline-solid"></div>
       </header>
 
-      {/* Main */}
-      <main className="flex-grow pt-28 pb-16">
-        <div className="w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+      {/* ── Main Content ── */}
+      <main className="flex-grow pt-28 pb-16 bg-background">
+        <div className="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 pt-8">
-            {/* Gallery */}
+
+            {/* Gallery Side */}
             <div className="w-full lg:w-7/12 flex flex-col gap-4">
-              <div className="relative w-full aspect-4/3 bg-surface-variant border border-primary/5 rounded-sm overflow-hidden shadow-sm">
+              <div className="relative w-full aspect-4/3 bg-surface-container-high border-[4px] border-ink-black rounded-[32px] overflow-hidden shadow-[8px_8px_0_0_#000000] p-4 flex items-center justify-center">
                 <img
                   src={product.images[activeImageIndex] || product.image_url}
                   alt={product.name}
-                  className="w-full h-full object-cover transition-all duration-500"
+                  className="w-full h-full object-contain transition-all duration-500 rounded-[20px] bg-paper-white border-2 border-ink-black"
                 />
-                <div className="absolute top-4 left-4 bg-primary text-on-primary font-label-caps text-[9px] px-2.5 py-1 tracking-[0.1em] uppercase">
+                <div className="absolute top-6 left-6 bg-ink-black text-paper-white font-label-bold text-[12px] font-bold px-3 py-1 rounded-full border-2 border-ink-black">
                   {product.id}
                 </div>
                 {product.is_available ? (
-                  <div className="absolute top-4 right-4 bg-green-600 text-white font-label-caps text-[9px] px-2.5 py-1 tracking-[0.1em] uppercase">
-                    In Stock
+                  <div className="absolute top-6 right-6 bg-mint-green text-ink-black font-label-bold text-[12px] font-bold px-3 py-1 rounded-full border-2 border-ink-black shadow-[2px_2px_0_0_#000000]">
+                    IN STOCK
                   </div>
                 ) : (
-                  <div className="absolute top-4 right-4 bg-amber-500 text-white font-label-caps text-[9px] px-2.5 py-1 tracking-[0.1em] uppercase">
-                    Waitlist
+                  <div className="absolute top-6 right-6 bg-primary-container text-ink-black font-label-bold text-[12px] font-bold px-3 py-1 rounded-full border-2 border-ink-black shadow-[2px_2px_0_0_#000000]">
+                    WAITLIST
                   </div>
                 )}
               </div>
+
+              {/* Thumbnails */}
               {product.images.length > 1 && (
-                <div className="grid grid-cols-6 gap-2">
+                <div className="grid grid-cols-6 gap-3">
                   {product.images.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`aspect-square bg-surface-variant border overflow-hidden rounded-sm transition-all duration-300 ${
+                      className={`aspect-square bg-paper-white border-[3px] overflow-hidden rounded-xl transition-all duration-300 ${
                         idx === activeImageIndex
-                          ? "border-primary scale-[1.03] shadow-sm"
-                          : "border-primary/10 opacity-70 hover:opacity-100"
+                          ? "border-ink-black scale-[1.05] shadow-[3px_3px_0_0_#000000]"
+                          : "border-ink-black/25 opacity-70 hover:opacity-100"
                       }`}
                     >
                       <img src={img} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
@@ -539,21 +563,21 @@ export default function ProductDetailPage({ params }: PageProps) {
               )}
             </div>
 
-            {/* Info Panel */}
-            <div className="w-full lg:w-5/12 flex flex-col py-2">
-              <p className="font-label-caps text-[10px] text-on-tertiary-container tracking-[0.15em] mb-3 uppercase">
+            {/* Info Side */}
+            <div className="w-full lg:w-5/12 flex flex-col py-2 bg-primary-container/20 border-[4px] border-ink-black rounded-[32px] p-8 shadow-[8px_8px_0_0_#000000]">
+              <span className="font-label-bold text-[12px] font-bold text-secondary-container uppercase mb-3">
                 Series / {product.id}
-              </p>
+              </span>
               <div className="flex justify-between items-start gap-4 mb-3">
-                <h1 className="font-display text-[28px] md:text-[38px] text-primary uppercase tracking-wide leading-tight flex-grow">
+                <h1 className="font-headline-lg text-[32px] md:text-[40px] font-black text-ink-black uppercase leading-none">
                   {product.name}
                 </h1>
                 <button
                   onClick={handleShare}
-                  className="p-2 border border-primary/20 hover:border-primary/60 text-primary hover:bg-primary/5 transition-all rounded-sm flex-shrink-0 mt-1.5"
+                  className="w-10 h-10 border-2 border-ink-black bg-paper-white rounded-full flex items-center justify-center shadow-[3px_3px_0_0_#000000] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex-shrink-0"
                   aria-label="Share product"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-ink-black">
                     <circle cx="18" cy="5" r="3"></circle>
                     <circle cx="6" cy="12" r="3"></circle>
                     <circle cx="18" cy="19" r="3"></circle>
@@ -562,28 +586,29 @@ export default function ProductDetailPage({ params }: PageProps) {
                   </svg>
                 </button>
               </div>
-              <p className="font-display text-[20px] text-primary font-medium mb-2">
+
+              <p className="font-headline-md text-[28px] font-bold text-ink-black mb-4">
                 ₹{product.price}
               </p>
 
               {/* Avg rating */}
               {reviews.length > 0 && (
-                <div className="flex items-center gap-2 mb-4">
+                <div className="flex items-center gap-2 mb-6">
                   <StarRating rating={avgRating} />
-                  <span className="font-body text-[12px] text-on-surface-variant">
+                  <span className="font-label-bold text-[12px] font-bold text-on-surface-variant">
                     {avgRating}/5 ({reviews.length} review{reviews.length !== 1 ? "s" : ""})
                   </span>
                 </div>
               )}
 
-              <div className="hairline w-16 mb-6"></div>
-              <p className="font-body text-[14px] text-on-surface-variant leading-relaxed mb-4">
+              <p className="font-body-md text-[16px] text-on-surface-variant leading-relaxed mb-6">
                 {product.description}
               </p>
+
               {product.size_details && (
                 <div className="flex flex-col gap-1 mb-8">
-                  <span className="font-label-caps text-[10px] text-on-tertiary-container tracking-wider uppercase">Dimensions</span>
-                  <span className="font-body text-[13px] text-primary">{product.size_details}</span>
+                  <span className="font-label-bold text-[12px] font-bold text-on-surface-variant uppercase">Dimensions</span>
+                  <span className="font-body-md text-[16px] text-ink-black font-semibold">{product.size_details}</span>
                 </div>
               )}
 
@@ -591,21 +616,21 @@ export default function ProductDetailPage({ params }: PageProps) {
                 {product.is_available ? (
                   <button
                     onClick={() => { setIsOrderOpen(true); setOrderError(""); setOrderMessage(""); }}
-                    className="w-full bg-primary text-on-primary text-[11px] tracking-[0.18em] uppercase py-4 font-label-caps hover:bg-on-surface-variant transition-colors animate-fade-in"
+                    className="w-full bg-secondary-container text-paper-white font-button-text text-[16px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
                   >
                     Order Now
                   </button>
                 ) : (
                   <button
                     onClick={() => { setIsWaitlistOpen(true); setWaitlistError(""); setWaitlistMessage(""); }}
-                    className="w-full bg-primary text-on-primary text-[11px] tracking-[0.18em] uppercase py-4 font-label-caps hover:bg-on-surface-variant transition-colors animate-fade-in"
+                    className="w-full bg-sky-blue text-ink-black font-button-text text-[16px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
                   >
                     Join Waiting List
                   </button>
                 )}
                 <button
                   onClick={() => setShowReviewForm(!showReviewForm)}
-                  className="w-full border border-primary/30 text-primary text-[11px] tracking-[0.18em] uppercase py-3.5 font-label-caps hover:bg-primary/5 transition-colors"
+                  className="w-full bg-paper-white border-[3px] border-ink-black text-ink-black font-button-text text-[16px] font-extrabold uppercase py-3.5 rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
                 >
                   {showReviewForm ? "Cancel Review" : "Write a Review"}
                 </button>
@@ -613,60 +638,62 @@ export default function ProductDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Reviews Section */}
+          {/* ── Reviews Section ── */}
           <div className="mt-20">
-            <div className="hairline-solid mb-10"></div>
+            <div className="border-t-[4px] border-ink-black my-10"></div>
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
               <div>
-                <p className="font-label-caps text-[10px] text-on-tertiary-container tracking-[0.15em] uppercase mb-1">Customer Feedback</p>
-                <h2 className="font-display text-[22px] uppercase text-primary">
+                <p className="font-label-bold text-[14px] font-bold text-secondary-container uppercase mb-1">Customer Feedback</p>
+                <h2 className="font-headline-lg text-[32px] font-black uppercase text-ink-black">
                   Reviews {reviews.length > 0 && `(${reviews.length})`}
                 </h2>
               </div>
               {reviews.length > 0 && (
-                <div className="flex items-center gap-3 bg-surface-variant/50 px-5 py-3 rounded-sm border border-primary/5">
+                <div className="flex items-center gap-3 bg-primary-container border-[3px] border-ink-black px-5 py-3 rounded-full shadow-[3px_3px_0_0_#000000]">
                   <StarRating rating={avgRating} />
-                  <span className="font-body text-[13px] text-primary font-medium">{avgRating}.0 / 5</span>
+                  <span className="font-label-bold text-[14px] font-bold text-ink-black">{avgRating}.0 / 5</span>
                 </div>
               )}
             </div>
 
             {/* Review Form */}
             {showReviewForm && (
-              <form onSubmit={handleSubmitReview} className="bg-surface-variant/30 border border-primary/10 rounded-sm p-6 mb-8 animate-fade-in flex flex-col gap-4">
-                <p className="font-label-caps text-[11px] text-on-tertiary-container tracking-wider uppercase">Share Your Experience</p>
+              <form onSubmit={handleSubmitReview} className="bg-paper-white border-[4px] border-ink-black rounded-[32px] shadow-[8px_8px_0_0_#000000] p-8 mb-10 animate-fade-in flex flex-col gap-6 max-w-xl">
+                <span className="font-label-bold text-[14px] font-bold text-secondary-container uppercase">Share Your Experience</span>
                 <div>
-                  <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Your Name</label>
+                  <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">Your Name</label>
                   <input
                     type="text"
                     required
                     value={reviewName}
                     onChange={(e) => setReviewName(e.target.value)}
                     placeholder="e.g. Rahul S."
-                    className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm"
+                    className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-2 block">Rating</label>
+                  <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-2 block">Rating</label>
                   <StarRating rating={reviewRating} interactive onRate={setReviewRating} />
                 </div>
                 <div>
-                  <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Your Review</label>
+                  <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">Your Review</label>
                   <textarea
                     required
                     rows={3}
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
                     placeholder="What did you think of this product?"
-                    className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm resize-none"
+                    className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors resize-none"
                   />
                 </div>
-                {reviewError && <p className="text-red-600 font-body text-[12px]">{reviewError}</p>}
-                {reviewSuccess && <p className="text-green-600 font-body text-[12px]">{reviewSuccess}</p>}
+
+                {reviewError && <p className="text-red-600 font-body-md text-[13px]">{reviewError}</p>}
+                {reviewSuccess && <p className="text-green-600 font-body-md text-[13px] font-medium">{reviewSuccess}</p>}
+
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="bg-primary text-on-primary font-label-caps text-[11px] py-3.5 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors disabled:opacity-60"
+                  className="bg-ink-black text-paper-white font-button-text text-[14px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#ffd700] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-60"
                 >
                   {reviewSubmitting ? "Submitting..." : "Submit Review"}
                 </button>
@@ -674,31 +701,31 @@ export default function ProductDetailPage({ params }: PageProps) {
             )}
 
             {reviewSuccess && !showReviewForm && (
-              <div className="bg-green-50 border border-green-200 rounded-sm p-4 mb-6 animate-fade-in">
-                <p className="text-green-700 font-body text-[13px]">✓ {reviewSuccess}</p>
+              <div className="bg-mint-green border-[3px] border-ink-black rounded-xl px-5 py-4 mb-6 shadow-[3px_3px_0_0_#000000] max-w-xl">
+                <p className="text-ink-black font-body-md text-[14px] font-medium">✓ {reviewSuccess}</p>
               </div>
             )}
 
             {/* Reviews List */}
             {reviews.length === 0 ? (
-              <div className="text-center py-16 border border-primary/5 rounded-sm bg-surface-variant/20">
-                <p className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase">No Reviews Yet</p>
-                <p className="font-body text-[13px] text-on-surface-variant mt-2">Be the first to share your experience!</p>
+              <div className="text-center py-16 border-[3px] border-ink-black rounded-[32px] bg-paper-white shadow-[6px_6px_0_0_#000000] max-w-xl">
+                <span className="font-label-bold text-[14px] font-bold text-secondary-container uppercase">No Reviews Yet</span>
+                <p className="font-body-md text-[15px] text-on-surface-variant mt-2">Be the first to share your experience!</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {reviews.map((review) => (
-                  <div key={review.id} className="border border-primary/8 rounded-sm p-5 bg-surface hover:border-primary/20 transition-colors">
+                  <div key={review.id} className="border-[3px] border-ink-black rounded-[32px] p-6 bg-paper-white hover:shadow-[4px_4px_0_0_#000000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all">
                     <div className="flex justify-between items-start mb-3">
                       <div>
-                        <p className="font-display text-[14px] uppercase text-primary tracking-wide">{review.reviewer_name}</p>
-                        <p className="font-body text-[11px] text-on-surface-variant mt-0.5">
+                        <p className="font-headline-md text-[16px] font-bold uppercase text-ink-black">{review.reviewer_name}</p>
+                        <p className="font-body-md text-[12px] text-on-surface-variant mt-0.5">
                           {new Date(review.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                         </p>
                       </div>
                       <StarRating rating={review.rating} />
                     </div>
-                    <p className="font-body text-[13px] text-on-surface-variant leading-relaxed">{review.comment}</p>
+                    <p className="font-body-md text-[14px] text-on-surface-variant leading-relaxed">{review.comment}</p>
                   </div>
                 ))}
               </div>
@@ -707,163 +734,158 @@ export default function ProductDetailPage({ params }: PageProps) {
         </div>
       </main>
 
-      {/* Modal: Join Waiting List */}
-      {isWaitlistOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4">
-          <div className="bg-surface w-full max-w-md p-8 rounded-sm border border-primary/15 shadow-xl relative animate-fade-in">
-            <button onClick={() => setIsWaitlistOpen(false)} className="absolute top-4 right-4 text-[20px] text-on-surface-variant hover:text-primary">&times;</button>
-            <p className="font-label-caps text-[10px] text-on-tertiary-container tracking-widest uppercase mb-2">Join Waiting List</p>
-            <h3 className="font-display text-[22px] text-primary mb-6 uppercase">{product.name}</h3>
-            <form onSubmit={handleJoinWaitlist} className="flex flex-col gap-4">
-              <div>
-                <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={waitlistEmail}
-                  onChange={(e) => setWaitlistEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm"
-                />
-              </div>
-              <div>
-                <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Pincode</label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={waitlistPincode}
-                  onChange={(e) => setWaitlistPincode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="6-digit pincode"
-                  className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm tracking-widest"
-                />
-              </div>
-              {waitlistError && <p className="text-red-600 font-body text-[12px]">{waitlistError}</p>}
-              {waitlistMessage && <p className="text-green-600 font-body text-[12px]">{waitlistMessage}</p>}
-              <button type="submit" className="bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors mt-2">
-                Confirm Registration
-              </button>
-            </form>
+      {/* ── Footer ── */}
+      <footer className="w-full bg-primary-container border-t-[4px] border-ink-black py-stack-lg mt-auto">
+        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-lg items-center text-center lg:text-left">
+            <div className="flex flex-col gap-2">
+              <span className="font-headline-lg text-[40px] font-extrabold uppercase text-ink-black leading-none">Stay Curious</span>
+              <p className="font-body-md text-[16px] text-on-primary-container">Crafting precision for digital makers.</p>
+            </div>
+            <div className="flex justify-center">
+              <a
+                href="https://www.instagram.com/theabsoluthings/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-button-text text-[14px] font-extrabold uppercase text-ink-black border-[3px] border-ink-black px-6 py-3 rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all bg-paper-white"
+              >
+                Instagram ↗
+              </a>
+            </div>
+            <div className="flex flex-col gap-2 lg:items-end">
+              <span className="font-label-bold text-[14px] font-bold uppercase bg-ink-black text-paper-white px-4 py-2 rounded-full">© 2026 absoluThings</span>
+              <span className="text-ink-black/60 text-[12px]">All Rights Reserved / Global Workshop</span>
+            </div>
           </div>
         </div>
-      )}
+      </footer>
 
-      {/* Modal: Order Now */}
-      {isOrderOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-sm p-4">
-          <div className="bg-surface w-full max-w-md p-8 rounded-sm border border-primary/15 shadow-xl relative animate-fade-in">
-            <button onClick={() => setIsOrderOpen(false)} className="absolute top-4 right-4 text-[20px] text-on-surface-variant hover:text-primary">&times;</button>
-            <p className="font-label-caps text-[10px] text-on-tertiary-container tracking-widest uppercase mb-2">Place Order</p>
-            <h3 className="font-display text-[22px] text-primary mb-1 uppercase">{product.name}</h3>
-            <p className="font-body text-[13px] text-on-surface-variant mb-6">₹{product.price} per unit</p>
-            <form onSubmit={handleOrderNow} className="flex flex-col gap-4">
-              <div>
-                <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={orderEmail}
-                  onChange={(e) => setOrderEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm"
-                />
-              </div>
-              <div>
-                <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Delivery Pincode</label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={orderPincode}
-                  onChange={(e) => setOrderPincode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="6-digit pincode"
-                  className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm tracking-widest"
-                />
-              </div>
-              <div>
-                <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Quantity</label>
-                <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => setOrderQty((q) => Math.max(1, q - 1))} className="w-10 h-10 border border-primary/20 font-display text-[18px] hover:bg-primary/5 transition-colors rounded-sm">−</button>
-                  <span className="font-display text-[18px] text-primary w-8 text-center">{orderQty}</span>
-                  <button type="button" onClick={() => setOrderQty((q) => q + 1)} className="w-10 h-10 border border-primary/20 font-display text-[18px] hover:bg-primary/5 transition-colors rounded-sm">+</button>
-                  <span className="font-body text-[13px] text-on-surface-variant ml-2">= ₹{product.price * orderQty}</span>
-                </div>
-              </div>
-              {orderError && <p className="text-red-600 font-body text-[12px]">{orderError}</p>}
-              {orderMessage && <p className="text-green-600 font-body text-[13px] font-medium">{orderMessage}</p>}
-              <button type="submit" className="bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors mt-2">
-                Confirm Order — ₹{product.price * orderQty}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Orders Drawer */}
+      {/* ── Cart / Orders Drawer ── */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-primary/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex justify-end bg-ink-black/40 backdrop-blur-sm">
+          {/* Backdrop */}
           <div className="flex-grow" onClick={() => setIsCartOpen(false)}></div>
-          <div className="w-full max-w-md bg-surface h-full flex flex-col border-l border-primary/10 shadow-2xl relative animate-slide-in">
-            <header className="px-8 py-6 border-b border-primary/5 flex justify-between items-center">
-              <h2 className="font-display text-[20px] uppercase text-primary tracking-wide">Your Orders</h2>
-              <button onClick={() => setIsCartOpen(false)} className="text-[24px] text-on-surface-variant hover:text-primary">&times;</button>
+
+          {/* Drawer Panel */}
+          <div className="w-full max-w-md bg-paper-white h-full flex flex-col border-l-[4px] border-ink-black shadow-[-8px_0_0_0_#000000] relative animate-slide-in">
+            <header className="px-8 py-6 border-b-[4px] border-ink-black flex justify-between items-center bg-primary-container">
+              <h2 className="font-headline-md text-[24px] font-bold uppercase text-ink-black">Your Orders</h2>
+              <button
+                onClick={() => setIsCartOpen(false)}
+                className="w-10 h-10 flex items-center justify-center text-[20px] text-ink-black border-[3px] border-ink-black rounded-full hover:bg-paper-white transition-colors"
+              >
+                &times;
+              </button>
             </header>
+
             <div className="flex-grow overflow-y-auto p-8">
               {!isAuthenticated ? (
-                <div className="flex flex-col gap-6 py-4">
-                  <p className="font-body text-[14px] text-on-surface-variant leading-relaxed">
-                    Authenticate with your email OTP to view your orders & waiting list entries.
+                // Authentication Form
+                <div className="flex flex-col gap-6 py-6">
+                  <p className="font-body-md text-[15px] text-on-surface-variant leading-relaxed">
+                    To protect your orders and view your selected items, please authenticate using a One-Time Password (OTP) sent to your email.
                   </p>
+
                   {otpStep === "email" ? (
                     <form onSubmit={handleRequestOtp} className="flex flex-col gap-4">
                       <div>
-                        <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Email Address</label>
-                        <input type="email" required value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="name@example.com" className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm" />
+                        <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={authEmail}
+                          onChange={(e) => setAuthEmail(e.target.value)}
+                          placeholder="name@example.com"
+                          className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[15px] bg-background focus:bg-paper-white transition-colors"
+                        />
                       </div>
-                      {authError && <p className="text-red-600 font-body text-[12px]">{authError}</p>}
-                      <button type="submit" className="w-full bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors">Send Verification Code</button>
+                      {authError && <p className="text-red-600 font-body-md text-[13px]">{authError}</p>}
+                      <button
+                        type="submit"
+                        className="w-full bg-ink-black text-paper-white font-button-text text-[14px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                      >
+                        Send Verification Code
+                      </button>
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
-                      <p className="font-body text-[13px] text-green-600 font-medium">{authMessage}</p>
+                      <p className="font-body-md text-[14px] text-green-600 font-medium">{authMessage}</p>
                       <div>
-                        <label className="font-label-caps text-[10px] text-on-surface-variant tracking-wider uppercase mb-1.5 block">Enter 6-Digit Code</label>
-                        <input type="text" required maxLength={6} value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder="123456" className="w-full px-4 py-3 border border-primary/20 focus:border-primary outline-none font-body text-[14px] bg-surface rounded-sm tracking-[0.5em] text-center font-bold" />
+                        <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                          Enter 6-Digit Code
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={6}
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value)}
+                          placeholder="123456"
+                          className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-label-bold text-[16px] bg-background focus:bg-paper-white transition-colors tracking-[0.5em] text-center font-bold"
+                        />
                       </div>
-                      {authError && <p className="text-red-600 font-body text-[12px]">{authError}</p>}
+                      {authError && <p className="text-red-600 font-body-md text-[13px]">{authError}</p>}
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setOtpStep("email")} className="w-1/3 border border-primary/20 text-[10px] uppercase font-label-caps py-4 tracking-[0.1em] hover:bg-primary/5 transition-colors">Back</button>
-                        <button type="submit" className="w-2/3 bg-primary text-on-primary font-label-caps text-[11px] py-4 uppercase tracking-[0.2em] hover:bg-on-surface-variant transition-colors">Verify Code</button>
+                        <button
+                          type="button"
+                          onClick={() => setOtpStep("email")}
+                          className="w-1/3 border-[3px] border-ink-black font-button-text text-[12px] font-extrabold uppercase py-4 rounded-xl hover:bg-primary-container transition-colors"
+                        >
+                          Back
+                        </button>
+                        <button
+                          type="submit"
+                          className="w-2/3 bg-ink-black text-paper-white font-button-text text-[14px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                        >
+                          Verify Code
+                        </button>
                       </div>
                     </form>
                   )}
                 </div>
               ) : (
+                // Orders Drawer lists
                 <div className="flex flex-col gap-8">
-                  <div className="flex justify-between items-center pb-4 border-b border-primary/5">
-                    <p className="font-body text-[12px] text-on-surface-variant">Logged in as: <strong className="text-primary">{userEmail}</strong></p>
-                    <button onClick={handleLogout} className="font-label-caps text-[10px] tracking-wider uppercase text-red-600 hover:text-red-800 transition-colors">Logout</button>
+                  {/* User info & Logout */}
+                  <div className="flex justify-between items-center pb-4 border-b-[3px] border-ink-black">
+                    <div className="flex flex-col gap-1.5">
+                      <p className="font-body-md text-[13px] text-on-surface-variant">
+                        Logged in as: <strong className="text-ink-black">{userEmail}</strong>
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="font-label-bold text-[12px] font-bold tracking-wider uppercase text-red-600 hover:text-red-800 transition-colors cursor-pointer border-2 border-red-600 px-3 py-1.5 rounded-full hover:bg-red-50"
+                    >
+                      Logout
+                    </button>
                   </div>
 
                   {/* Confirmed Orders */}
                   <div>
-                    <h3 className="font-label-caps text-[11px] uppercase tracking-wider text-on-tertiary-container mb-4 pb-2 border-b border-primary/5">
-                      Confirmed Orders ({pastOrders.filter((order) => order.status !== "Delivered").length})
+                    <h3 className="font-label-bold text-[13px] font-bold uppercase text-on-surface-variant mb-4 pb-2 border-b-2 border-ink-black/10">
+                      Confirmed Orders ({pastOrders.filter((o) => o.status !== "Delivered").length})
                     </h3>
-                    {pastOrders.filter((order) => order.status !== "Delivered").length === 0 ? (
-                      <p className="font-body text-[13px] text-on-surface-variant italic py-2">No active orders.</p>
+                    {pastOrders.filter((o) => o.status !== "Delivered").length === 0 ? (
+                      <p className="font-body-md text-[14px] text-on-surface-variant italic py-2">No active orders.</p>
                     ) : (
                       <div className="flex flex-col gap-4">
-                        {pastOrders.filter((order) => order.status !== "Delivered").map((order) => (
-                          <div key={order.id} className="flex gap-4 items-start bg-surface border border-primary/5 p-3 rounded-sm hover:border-primary/15 transition-colors">
-                            <img src={order.product?.image_url} alt={order.product?.name} className="w-12 h-12 object-cover bg-surface-variant rounded-sm flex-shrink-0" />
+                        {pastOrders.filter((o) => o.status !== "Delivered").map((order) => (
+                          <div key={order.id} className="flex gap-4 items-start bg-background border-[3px] border-ink-black p-3 rounded-2xl shadow-[3px_3px_0_0_#000000]">
+                            <img
+                              src={order.product?.image_url}
+                              alt={order.product?.name}
+                              className="w-12 h-12 object-cover bg-surface-container rounded-xl flex-shrink-0 border-2 border-ink-black"
+                            />
                             <div className="flex-grow min-w-0">
-                              <h4 className="font-display text-[13px] uppercase text-primary tracking-wide truncate">{order.product?.name}</h4>
-                              <p className="font-label-caps text-[9px] text-amber-600 tracking-wider mt-0.5">{order.order_no}</p>
-                              <p className="font-body text-[11px] text-on-surface-variant mt-1">
+                              <h4 className="font-headline-md text-[14px] font-bold uppercase text-ink-black truncate">{order.product?.name}</h4>
+                              <p className="font-label-bold text-[11px] font-bold text-secondary-container mt-0.5">{order.order_no}</p>
+                              <p className="font-body-md text-[12px] text-on-surface-variant mt-1">
                                 Qty: {order.quantity} · ₹{order.product ? order.product.price * order.quantity : 0}
                               </p>
-                              <p className="font-body text-[10px] text-on-surface-variant">
+                              <p className="font-body-md text-[11px] text-on-surface-variant">
                                 Status: <strong className="text-green-600">{order.status}</strong>
                               </p>
                             </div>
@@ -875,23 +897,27 @@ export default function ProductDetailPage({ params }: PageProps) {
 
                   {/* Past Orders */}
                   <div>
-                    <h3 className="font-label-caps text-[11px] uppercase tracking-wider text-on-tertiary-container mb-4 pb-2 border-b border-primary/5">
-                      Past Orders ({pastOrders.filter((order) => order.status === "Delivered").length})
+                    <h3 className="font-label-bold text-[13px] font-bold uppercase text-on-surface-variant mb-4 pb-2 border-b-2 border-ink-black/10">
+                      Past Orders ({pastOrders.filter((o) => o.status === "Delivered").length})
                     </h3>
-                    {pastOrders.filter((order) => order.status === "Delivered").length === 0 ? (
-                      <p className="font-body text-[13px] text-on-surface-variant italic py-2">No past orders found.</p>
+                    {pastOrders.filter((o) => o.status === "Delivered").length === 0 ? (
+                      <p className="font-body-md text-[14px] text-on-surface-variant italic py-2">No past orders found.</p>
                     ) : (
                       <div className="flex flex-col gap-4">
-                        {pastOrders.filter((order) => order.status === "Delivered").map((order) => (
-                          <div key={order.id} className="flex gap-4 items-start bg-surface border border-primary/5 p-3 rounded-sm hover:border-primary/15 transition-colors">
-                            <img src={order.product?.image_url} alt={order.product?.name} className="w-12 h-12 object-cover bg-surface-variant rounded-sm flex-shrink-0" />
+                        {pastOrders.filter((o) => o.status === "Delivered").map((order) => (
+                          <div key={order.id} className="flex gap-4 items-start bg-background border-[3px] border-ink-black p-3 rounded-2xl shadow-[3px_3px_0_0_#000000] opacity-70">
+                            <img
+                              src={order.product?.image_url}
+                              alt={order.product?.name}
+                              className="w-12 h-12 object-cover bg-surface-container rounded-xl flex-shrink-0 border-2 border-ink-black"
+                            />
                             <div className="flex-grow min-w-0">
-                              <h4 className="font-display text-[13px] uppercase text-primary tracking-wide truncate">{order.product?.name}</h4>
-                              <p className="font-label-caps text-[9px] text-amber-600 tracking-wider mt-0.5">{order.order_no}</p>
-                              <p className="font-body text-[11px] text-on-surface-variant mt-1">
+                              <h4 className="font-headline-md text-[14px] font-bold uppercase text-ink-black truncate">{order.product?.name}</h4>
+                              <p className="font-label-bold text-[11px] font-bold text-secondary-container mt-0.5">{order.order_no}</p>
+                              <p className="font-body-md text-[12px] text-on-surface-variant mt-1">
                                 Qty: {order.quantity} · ₹{order.product ? order.product.price * order.quantity : 0}
                               </p>
-                              <p className="font-body text-[10px] text-on-surface-variant">
+                              <p className="font-body-md text-[11px] text-on-surface-variant">
                                 Status: <strong className="text-green-600">{order.status}</strong>
                               </p>
                             </div>
@@ -903,20 +929,28 @@ export default function ProductDetailPage({ params }: PageProps) {
 
                   {/* Waiting List */}
                   <div>
-                    <h3 className="font-label-caps text-[11px] uppercase tracking-wider text-on-tertiary-container mb-4 pb-2 border-b border-primary/5">
+                    <h3 className="font-label-bold text-[13px] font-bold uppercase text-on-surface-variant mb-4 pb-2 border-b-2 border-ink-black/10">
                       Waiting List ({waitingList.length})
                     </h3>
                     {waitingList.length === 0 ? (
-                      <p className="font-body text-[13px] text-on-surface-variant italic py-2">Not on any waiting lists.</p>
+                      <p className="font-body-md text-[14px] text-on-surface-variant italic py-2">
+                        Not registered on any waiting lists.
+                      </p>
                     ) : (
                       <div className="flex flex-col gap-4">
                         {waitingList.map((entry) => (
-                          <div key={entry.id} className="flex gap-4 items-center bg-surface border border-primary/5 p-3 rounded-sm hover:border-primary/15 transition-colors">
-                            <img src={entry.product?.image_url} alt={entry.product?.name} className="w-12 h-12 object-cover bg-surface-variant rounded-sm flex-shrink-0" />
+                          <div key={entry.id} className="flex gap-4 items-center bg-background border-[3px] border-ink-black p-3 rounded-2xl shadow-[3px_3px_0_0_#000000]">
+                            <img
+                              src={entry.product?.image_url}
+                              alt={entry.product?.name}
+                              className="w-12 h-12 object-cover bg-surface-container rounded-xl flex-shrink-0 border-2 border-ink-black"
+                            />
                             <div className="flex-grow">
-                              <h4 className="font-display text-[13px] uppercase text-primary tracking-wide">{entry.product?.name}</h4>
-                              <p className="font-body text-[11px] text-on-surface-variant mt-1">
-                                Status: <span className="text-amber-500 font-medium">Waitlist Active</span>
+                              <h4 className="font-headline-md text-[14px] font-bold uppercase text-ink-black">
+                                {entry.product?.name}
+                              </h4>
+                              <p className="font-body-md text-[12px] text-on-surface-variant">
+                                Status: <span className="text-green-600 font-bold">Waitlist - Active</span>
                               </p>
                             </div>
                           </div>
@@ -931,16 +965,155 @@ export default function ProductDetailPage({ params }: PageProps) {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="mt-auto">
-        <div className="hairline-solid"></div>
-        <div className="flex flex-col md:flex-row justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-10 max-w-container-max mx-auto gap-6">
-          <p className="font-label-caps text-[10px] text-on-tertiary-container tracking-[0.2em]">© 2026 Absoluthings. All rights reserved.</p>
-          <a className="hidden md:inline-block font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors duration-300 tracking-[0.2em]" href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer">
-            Instagram
-          </a>
+      {/* ── Modal: Join Waiting List ── */}
+      {isWaitlistOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-black/40 backdrop-blur-sm p-4">
+          <div className="bg-paper-white w-full max-w-md p-8 rounded-[32px] border-[4px] border-ink-black shadow-[12px_12px_0_0_#000000] relative animate-fade-in">
+            <button
+              onClick={() => setIsWaitlistOpen(false)}
+              className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center text-[20px] text-ink-black border-2 border-ink-black rounded-full hover:bg-primary-container transition-colors"
+            >
+              &times;
+            </button>
+            <span className="font-label-bold text-[14px] font-bold uppercase text-secondary-container mb-2 block">
+              Join Waiting List
+            </span>
+            <h3 className="font-headline-md text-[24px] font-bold uppercase text-ink-black mb-6">
+              {product.name}
+            </h3>
+
+            <form onSubmit={handleJoinWaitlist} className="flex flex-col gap-4">
+              <div>
+                <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={waitlistEmail}
+                  onChange={(e) => setWaitlistEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[16px] bg-background focus:bg-paper-white transition-colors"
+                />
+              </div>
+              <div>
+                <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                  Pincode
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={waitlistPincode}
+                  onChange={(e) => setWaitlistPincode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="6-digit pincode"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-label-bold text-[16px] bg-background focus:bg-paper-white transition-colors tracking-widest"
+                />
+              </div>
+
+              {waitlistError && <p className="text-red-600 font-body-md text-[14px]">{waitlistError}</p>}
+              {waitlistMessage && <p className="text-green-600 font-body-md text-[14px] font-medium">{waitlistMessage}</p>}
+
+              <button
+                type="submit"
+                className="w-full bg-sky-blue text-ink-black font-button-text text-[16px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all mt-2"
+              >
+                Confirm Registration
+              </button>
+            </form>
+          </div>
         </div>
-      </footer>
+      )}
+
+      {/* ── Modal: Order Now ── */}
+      {isOrderOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-black/40 backdrop-blur-sm p-4">
+          <div className="bg-paper-white w-full max-w-md p-8 rounded-[32px] border-[4px] border-ink-black shadow-[12px_12px_0_0_#000000] relative animate-fade-in">
+            <button
+              onClick={() => setIsOrderOpen(false)}
+              className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center text-[20px] text-ink-black border-2 border-ink-black rounded-full hover:bg-primary-container transition-colors"
+            >
+              &times;
+            </button>
+            <span className="font-label-bold text-[14px] font-bold uppercase text-secondary-container mb-2 block">
+              Place Order
+            </span>
+            <h3 className="font-headline-md text-[24px] font-bold uppercase text-ink-black mb-1">
+              {product.name}
+            </h3>
+            <p className="font-body-md text-[14px] text-on-surface-variant mb-6">
+              ₹{product.price} per unit
+            </p>
+
+            <form onSubmit={handleOrderNow} className="flex flex-col gap-4">
+              <div>
+                <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={orderEmail}
+                  onChange={(e) => setOrderEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-body-md text-[16px] bg-background focus:bg-paper-white transition-colors"
+                />
+              </div>
+              <div>
+                <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                  Delivery Pincode
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={orderPincode}
+                  onChange={(e) => setOrderPincode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="6-digit pincode"
+                  className="w-full px-4 py-3 border-[3px] border-ink-black rounded-xl outline-none font-label-bold text-[16px] bg-background focus:bg-paper-white transition-colors tracking-widest"
+                />
+              </div>
+              <div>
+                <label className="font-label-bold text-[12px] font-bold uppercase text-on-surface-variant mb-1.5 block">
+                  Quantity
+                </label>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
+                    className="w-10 h-10 border-[3px] border-ink-black font-headline-md text-[18px] font-bold hover:bg-primary-container transition-colors rounded-xl flex items-center justify-center"
+                  >
+                    −
+                  </button>
+                  <span className="font-headline-md text-[18px] font-bold text-ink-black w-8 text-center">
+                    {orderQty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOrderQty((q) => q + 1)}
+                    className="w-10 h-10 border-[3px] border-ink-black font-headline-md text-[18px] font-bold hover:bg-primary-container transition-colors rounded-xl flex items-center justify-center"
+                  >
+                    +
+                  </button>
+                  <span className="font-body-md text-[14px] text-on-surface-variant ml-2">
+                    = ₹{product.price * orderQty}
+                  </span>
+                </div>
+              </div>
+
+              {orderError && <p className="text-red-600 font-body-md text-[14px]">{orderError}</p>}
+              {orderMessage && <p className="text-green-600 font-body-md text-[14px] font-medium">{orderMessage}</p>}
+
+              <button
+                type="submit"
+                className="w-full bg-secondary-container text-paper-white font-button-text text-[16px] font-extrabold uppercase py-4 border-[3px] border-ink-black rounded-xl shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all mt-2"
+              >
+                Confirm Order — ₹{product.price * orderQty}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ── Toast Notification ── */}
       <div
@@ -962,17 +1135,19 @@ export default function ProductDetailPage({ params }: PageProps) {
           alignItems: "flex-start",
           gap: "14px",
           background: "#ffffff",
-          border: "1px solid #000000",
-          borderRadius: "0px",
+          border: "4px solid #000000",
+          borderRadius: "24px",
           padding: "18px 20px",
-          boxShadow: "4px 4px 0px #000000",
+          boxShadow: "8px 8px 0px #000000",
         }}>
           {/* Icon */}
           <div style={{
             flexShrink: 0,
             width: "32px",
             height: "32px",
-            border: "1.5px solid #000000",
+            background: "#ffd700",
+            border: "2px solid #000000",
+            borderRadius: "50%",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -986,7 +1161,7 @@ export default function ProductDetailPage({ params }: PageProps) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{
               margin: 0,
-              fontWeight: 600,
+              fontWeight: 700,
               fontSize: "12px",
               color: "#000000",
               letterSpacing: "0.02em",
@@ -1025,11 +1200,7 @@ export default function ProductDetailPage({ params }: PageProps) {
         </div>
         {/* Progress bar */}
         {toastVisible && (
-          <div style={{
-            height: "2px",
-            background: "rgba(0,0,0,0.08)",
-            overflow: "hidden",
-          }}>
+          <div style={{ height: "4px", background: "rgba(0,0,0,0.08)", overflow: "hidden", borderRadius: "0 0 24px 24px" }}>
             <div style={{
               height: "100%",
               background: "#000000",
@@ -1039,12 +1210,6 @@ export default function ProductDetailPage({ params }: PageProps) {
         )}
       </div>
 
-      <style>{`
-        @keyframes toastProgress {
-          from { width: 100%; }
-          to   { width: 0%; }
-        }
-      `}</style>
     </div>
   );
 }

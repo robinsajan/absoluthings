@@ -419,7 +419,7 @@ export default function Home() {
 
             <div className="relative z-10 flex flex-col gap-stack-sm items-center max-w-3xl">
               <span className="font-label-bold text-[14px] font-bold uppercase bg-ink-black text-paper-white px-4 py-2 rounded-full border-[2px] border-ink-black shadow-[4px_4px_0_0_#000000] inline-block mb-4">
-                Neo-Brutalist Soft-Play
+                Precision 3D Printing
               </span>
               <h1 className="font-headline-xl text-[48px] lg:text-[80px] leading-[0.9] font-black text-ink-black uppercase mix-blend-hard-light relative">
                 Precision <br />

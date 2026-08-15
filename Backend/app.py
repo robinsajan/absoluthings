@@ -107,7 +107,7 @@ def health():
 
 @app.route('/api/products', methods=['GET'])
 def get_products():
-    products = Product.query.all()
+    products = Product.query.order_by(Product.created_at.desc()).all()
     return jsonify([p.to_dict() for p in products]), 200
 
 

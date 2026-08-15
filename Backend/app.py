@@ -134,18 +134,36 @@ def upload_file(email):
     file = request.files['image']
     if file.filename == '':
         return jsonify({'error': 'Empty filename'}), 400
-    
+
     filename = secure_filename(file.filename)
     name, ext = os.path.splitext(filename)
-    unique_filename = f"{name}_{int(datetime.utcnow().timestamp())}{ext}"
-    
-    upload_path = app.config['UPLOAD_FOLDER']
-    os.makedirs(upload_path, exist_ok=True)
-    file.save(os.path.join(upload_path, unique_filename))
-    
-    host_url = request.host_url
-    image_url = f"{host_url}static/product_images/{unique_filename}"
-    return jsonify({'image_url': image_url}), 200
+    unique_filename = f"uploaded_image_{int(datetime.utcnow().timestamp())}{ext}"
+
+    supabase_url = os.environ.get('SUPABASE_URL', 'https://edvfjwiedhxcgvhivhyv.supabase.co')
+    supabase_key = os.environ.get('SUPABASE_SERVICE_KEY')
+
+    if not supabase_key:
+        return jsonify({'error': 'Missing SUPABASE_SERVICE_KEY in .env file. Please add it to use Supabase Storage.'}), 400
+
+    # Upload to Supabase Storage
+    try:
+        import requests as http_requests
+        bucket = 'product-images'
+        file_bytes = file.read()
+        content_type = file.content_type or 'image/jpeg'
+        upload_url = f"{supabase_url}/storage/v1/object/{bucket}/{unique_filename}"
+        headers = {
+            'Authorization': f'Bearer {supabase_key}',
+            'Content-Type': content_type,
+            'x-upsert': 'true'
+        }
+        resp = http_requests.post(upload_url, headers=headers, data=file_bytes)
+        if resp.status_code not in (200, 201):
+            return jsonify({'error': f'Supabase upload failed: {resp.text}'}), 500
+        image_url = f"{supabase_url}/storage/v1/object/public/{bucket}/{unique_filename}"
+        return jsonify({'image_url': image_url}), 200
+    except Exception as e:
+        return jsonify({'error': f'Upload error: {str(e)}'}), 500
 
 
 @app.route('/api/admin/products', methods=['POST'])
@@ -182,6 +200,11 @@ def admin_add_product(email):
     )
     db.session.add(new_prod)
     db.session.flush()
+
+    if image_url:
+        if image_url in images:
+            images.remove(image_url)
+        images.insert(0, image_url)
 
     for idx, url in enumerate(images):
         new_img = ProductImage(product_id=product_id, image_url=url, display_order=idx)
@@ -220,6 +243,13 @@ def admin_update_product(email, product_id):
         product.size_details = size_details.strip()
 
     if images is not None:
+        # Ensure the primary image is always the first in the gallery
+        current_primary = product.image_url
+        if current_primary:
+            if current_primary in images:
+                images.remove(current_primary)
+            images.insert(0, current_primary)
+
         # Clear existing images
         ProductImage.query.filter_by(product_id=product_id).delete()
         for idx, url in enumerate(images):

@@ -31,3 +31,6 @@ Frontend/.next/
 
 /.agent
 /openspec
+
+# Tests and diagnostic scripts
+tests/

@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timedelta
 import jwt
 from flask import Flask, request, jsonify
+from sqlalchemy.exc import IntegrityError
 from flask_cors import CORS
 from dotenv import load_dotenv
 import resend
@@ -112,6 +113,12 @@ def storefront_items(model, email, store_id):
     return model.query.filter_by(email=email).filter(scope).join(Product).filter(
         Product.id.in_(storefront_products(store_id).with_entities(Product.id))
     )
+
+
+@app.errorhandler(500)
+def handle_internal_error(error):
+    db.session.rollback()
+    return jsonify({'error': 'The server could not complete this request. Please try again.'}), 500
 
 
 # --- API Routes ---
@@ -551,8 +558,15 @@ def admin_delete_product(email, product_id):
     if not product:
         return jsonify({'error': 'Product not found'}), 404
 
-    db.session.delete(product)
-    db.session.commit()
+    if PastOrder.query.filter_by(product_id=product_id).first():
+        return jsonify({'error': 'This product has order history and cannot be deleted. Mark it unavailable instead.'}), 409
+
+    try:
+        db.session.delete(product)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({'error': 'This product is still referenced by other records and cannot be deleted.'}), 409
     return jsonify({'message': 'Product deleted successfully'}), 200
 
 

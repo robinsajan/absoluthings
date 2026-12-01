@@ -70,7 +70,7 @@ class WaitingList(db.Model):
     pincode = db.Column(db.String(10), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    product = db.relationship('Product', backref='waiting_list_entries')
+    product = db.relationship('Product', backref=db.backref('waiting_list_entries', cascade='all, delete-orphan'))
 
     def to_dict(self):
         return {
@@ -94,7 +94,7 @@ class CartItem(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # Relationship to easily fetch product details with cart item
-    product = db.relationship('Product', backref='cart_items')
+    product = db.relationship('Product', backref=db.backref('cart_items', cascade='all, delete-orphan'))
 
     def to_dict(self):
         return {

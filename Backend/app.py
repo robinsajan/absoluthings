@@ -8,7 +8,7 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 import resend
 from werkzeug.utils import secure_filename
-from models import db, Product, WaitingList, CartItem, OTP, ProductImage, PastOrder, CustomRequest, Review, User
+from models import db, Product, WaitingList, CartItem, OTP, ProductImage, PastOrder, CustomRequest, Review, User, TrinityCategory
 
 load_dotenv()
 
@@ -98,6 +98,22 @@ def admin_required(f):
     return decorator
 
 
+def storefront_products(store_id):
+    scope = Product.store_id == store_id
+    if store_id == 'absoluthings':
+        scope = scope | Product.store_id.is_(None)
+    return Product.query.filter(scope)
+
+
+def storefront_items(model, email, store_id):
+    scope = model.store_id == store_id
+    if store_id == 'absoluthings':
+        scope = scope | model.store_id.is_(None)
+    return model.query.filter_by(email=email).filter(scope).join(Product).filter(
+        Product.id.in_(storefront_products(store_id).with_entities(Product.id))
+    )
+
+
 # --- API Routes ---
 
 @app.route("/")
@@ -107,17 +123,220 @@ def health():
 
 @app.route('/api/products', methods=['GET'])
 def get_products():
-    products = Product.query.order_by(Product.created_at.desc()).all()
+    products = storefront_products('absoluthings').order_by(Product.created_at.desc()).all()
     return jsonify([p.to_dict() for p in products]), 200
-
-
 
 @app.route('/api/products/<product_id>', methods=['GET'])
 def get_product(product_id):
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': 'Product not found'}), 404
     return jsonify(product.to_dict()), 200
+
+# =====================================================================
+# Dedicated Trinity Storefront Routes (/api/trinity/*)
+# Public storefront data is isolated by store_id
+# =====================================================================
+
+@app.route('/api/trinity/products', methods=['GET'])
+def get_trinity_products():
+    """Returns products scoped to the Trinity sacred decor storefront."""
+    products = storefront_products('trinity').order_by(Product.created_at.desc()).all()
+    return jsonify([p.to_dict() for p in products]), 200
+
+@app.route('/api/trinity/products/<product_id>', methods=['GET'])
+def get_trinity_product(product_id):
+    product = db.session.get(Product, product_id)
+    if not product or product.store_id != 'trinity':
+        return jsonify({'error': 'Trinity product not found'}), 404
+    return jsonify(product.to_dict()), 200
+
+@app.route('/api/trinity/orders', methods=['POST'])
+def create_trinity_order():
+    """Processes Trinity custom orders with scripture and engraving metadata."""
+    data = request.get_json() or {}
+    email = data.get('customer_email', '') or data.get('email', '')
+    email = email.strip().lower()
+    product_id = data.get('product_id', '').strip()
+    quantity = int(data.get('quantity', 1))
+    shipping_address = data.get('shipping_address') or {}
+    pincode = str(shipping_address.get('pincode', '') or data.get('pincode', '')).strip()
+    custom_engraving_data = data.get('custom_engraving_data') or {}
+
+    if not email or not validate_email(email):
+        return jsonify({'error': 'A valid email address is required'}), 400
+    if not pincode:
+        return jsonify({'error': 'Delivery pincode is required'}), 400
+    if quantity < 1:
+        return jsonify({'error': 'Quantity must be at least 1'}), 400
+
+    product = db.session.get(Product, product_id)
+    if not product or product.store_id != 'trinity':
+        return jsonify({'error': f'Product {product_id} does not exist'}), 404
+
+    # Generate unique order number
+    order_no = f'#TRN-{random.randint(100000, 999999)}'
+    while PastOrder.query.filter_by(order_no=order_no).first():
+        order_no = f'#TRN-{random.randint(100000, 999999)}'
+
+    new_order = PastOrder(
+        order_no=order_no,
+        email=email,
+        product_id=product_id,
+        quantity=quantity,
+        pincode=pincode,
+        status='Confirmed',
+        store_id='trinity',
+        custom_engraving_data=custom_engraving_data
+    )
+    db.session.add(new_order)
+    db.session.commit()
+
+    return jsonify({
+        'message': f'Trinity sacred order placed successfully! Order code: {order_no}',
+        'order_id': order_no,
+        'order': new_order.to_dict()
+    }), 201
+
+@app.route('/api/trinity/auth/otp/request', methods=['POST'])
+def trinity_request_otp():
+    """Shared OTP request for Trinity storefront users with custom email branding."""
+    data = request.get_json() or {}
+    email = data.get('email', '').strip().lower()
+
+    if not email or not validate_email(email):
+        return jsonify({'error': 'A valid email address is required'}), 400
+
+    otp_code = f"{random.randint(100000, 999999)}"
+    expires_at = datetime.utcnow() + timedelta(minutes=5)
+
+    OTP.query.filter_by(email=email).delete()
+    new_otp = OTP(email=email, code=otp_code, expires_at=expires_at)
+    db.session.add(new_otp)
+    db.session.commit()
+
+    try:
+        if resend.api_key:
+            from_email = os.environ.get('MAIL_FROM', 'noreply@absoluthings.com')
+            resend.Emails.send({
+                "from": from_email,
+                "to": email,
+                "subject": "Trinity Login OTP - AbsoluThings",
+                "html": (
+                    f"<p>Grace and peace to you.</p>"
+                    f"<p>Your Trinity verification code is:</p>"
+                    f"<h2 style='font-size: 26px; font-weight: bold; letter-spacing: 2px; color: #d97706; margin: 16px 0;'>{otp_code}</h2>"
+                    f"<p>This code expires in 5 minutes.</p>"
+                    f"<p>Trinity by AbsoluThings</p>"
+                )
+            })
+    except Exception as e:
+        print(f"Error sending Trinity OTP email: {e}")
+
+    return jsonify({
+        'message': 'OTP sent successfully (check your email)',
+        'otp_debug': otp_code if not resend.api_key else None
+    }), 200
+
+@app.route('/api/trinity/auth/otp/verify', methods=['POST'])
+def trinity_verify_otp():
+    """Shared OTP verification for Trinity session."""
+    data = request.get_json() or {}
+    email = data.get('email', '').strip().lower()
+    code = data.get('code', '').strip()
+
+    if not email or not code:
+        return jsonify({'error': 'Email and OTP code are required'}), 400
+
+    otp_record = OTP.query.filter_by(email=email, code=code).first()
+    if not otp_record:
+        return jsonify({'error': 'Invalid OTP code'}), 400
+
+    if otp_record.expires_at < datetime.utcnow():
+        db.session.delete(otp_record)
+        db.session.commit()
+        return jsonify({'error': 'OTP code has expired'}), 400
+
+    db.session.delete(otp_record)
+    db.session.commit()
+
+    token = generate_jwt_token(email)
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        user = User(email=email, is_admin=False)
+        db.session.add(user)
+        db.session.commit()
+
+    return jsonify({
+        'message': 'OTP verified successfully',
+        'token': token,
+        'email': email,
+        'is_admin': user.is_admin
+    }), 200
+
+@app.route('/api/trinity/orders', methods=['GET'])
+@token_required
+def get_trinity_orders(email):
+    """Retrieve order history for Trinity storefront user."""
+    orders = storefront_items(PastOrder, email, 'trinity').order_by(PastOrder.created_at.desc()).all()
+    return jsonify({
+        'past_orders': [item.to_dict() for item in orders]
+    }), 200
+
+@app.route('/api/trinity/cart', methods=['GET'])
+@token_required
+def get_trinity_cart(email):
+    """Retrieve user cart items scoped to Trinity."""
+    cart_items = storefront_items(CartItem, email, 'trinity').filter(CartItem.email == email).all()
+    return jsonify([item.to_dict() for item in cart_items]), 200
+
+@app.route('/api/trinity/cart', methods=['POST'])
+@token_required
+def add_to_trinity_cart(email):
+    """Add custom engraved items to user's database-backed cart."""
+    data = request.get_json() or {}
+    product_id = data.get('product_id', '').strip()
+    quantity = int(data.get('quantity', 1))
+    custom_engraving_data = data.get('custom_engraving_data') or {}
+
+    if not product_id or quantity <= 0:
+        return jsonify({'error': 'Product ID and positive quantity required'}), 400
+
+    product = db.session.get(Product, product_id)
+    if not product or product.store_id != 'trinity':
+        return jsonify({'error': 'Product not found'}), 404
+
+    item = CartItem(
+        email=email,
+        product_id=product_id,
+        quantity=quantity,
+        store_id='trinity',
+        custom_engraving_data=custom_engraving_data
+    )
+    db.session.add(item)
+    db.session.commit()
+    return jsonify(item.to_dict()), 200
+
+@app.route('/api/trinity/cart/remove', methods=['DELETE'])
+@token_required
+def remove_from_trinity_cart(email):
+    data = request.get_json() or {}
+    cart_item_id = data.get('cart_item_id')
+    product_id = data.get('product_id', '').strip()
+
+    if cart_item_id:
+        item = storefront_items(CartItem, email, 'trinity').filter(CartItem.id == cart_item_id, CartItem.email == email).first()
+    elif product_id:
+        item = storefront_items(CartItem, email, 'trinity').filter(CartItem.product_id == product_id, CartItem.email == email).first()
+    else:
+        return jsonify({'error': 'cart_item_id or product_id required'}), 400
+
+    if not item:
+        return jsonify({'error': 'Item not found'}), 404
+
+    db.session.delete(item)
+    db.session.commit()
+    return jsonify({'message': 'Item removed from Trinity cart'}), 200
 
 # --- Admin API Routes ---
 
@@ -166,6 +385,37 @@ def upload_file(email):
         return jsonify({'error': f'Upload error: {str(e)}'}), 500
 
 
+def trinity_category_names():
+    names = {category.name for category in TrinityCategory.query.all()}
+    for product in storefront_products('trinity').all():
+        names.update(name for name in (product.categories or []) if isinstance(name, str) and name.strip())
+    return sorted(names, key=str.casefold)
+
+
+@app.route('/api/admin/trinity/categories', methods=['GET', 'POST'])
+@admin_required
+def admin_trinity_categories(email):
+    if request.method == 'POST':
+        name = (request.get_json() or {}).get('name')
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
+            return jsonify({'error': 'Enter a category name of 1 to 100 characters'}), 400
+        name = name.strip()
+        if name.casefold() == 'all' or any(existing.casefold() == name.casefold() for existing in trinity_category_names()):
+            return jsonify({'error': 'This category already exists or is reserved'}), 409
+        db.session.add(TrinityCategory(name=name))
+        db.session.commit()
+        return jsonify({'name': name}), 201
+    return jsonify(trinity_category_names()), 200
+
+
+@app.route('/api/admin/products', methods=['GET'])
+@admin_required
+def admin_get_products(email):
+    """Shared admin catalog includes products from every storefront."""
+    products = Product.query.order_by(Product.created_at.desc()).all()
+    return jsonify([product.to_dict() for product in products]), 200
+
+
 @app.route('/api/admin/products', methods=['POST'])
 @admin_required
 def admin_add_product(email):
@@ -177,17 +427,23 @@ def admin_add_product(email):
     images = data.get('images', []) # list of gallery URLs
     is_available = data.get('is_available', False)
     size_details = data.get('size_details', '').strip()
+    store_id = data.get('store_id', 'absoluthings').strip()
 
     if not name or price is None:
         return jsonify({'error': 'Name and price are required'}), 400
 
-    # Auto-generate ID: thing-NNN based on total product count
-    count = Product.query.count()
-    product_id = f"thing-{count + 1:03d}"
+    categories = data.get('categories', []) if store_id == 'trinity' else []
+    if store_id == 'trinity' and (not isinstance(categories, list) or len(categories) != 1 or not isinstance(categories[0], str) or categories[0] not in trinity_category_names()):
+        return jsonify({'error': 'Select a valid Trinity category'}), 400
+
+    # Auto-generate ID based on store prefix
+    prefix = 'trinity' if store_id == 'trinity' else 'thing'
+    count = Product.query.filter(Product.store_id == store_id).count()
+    product_id = f"{prefix}-{count + 1:03d}"
     # Ensure uniqueness in case of gaps
     while db.session.get(Product, product_id):
         count += 1
-        product_id = f"thing-{count + 1:03d}"
+        product_id = f"{prefix}-{count + 1:03d}"
 
     new_prod = Product(
         id=product_id,
@@ -196,7 +452,9 @@ def admin_add_product(email):
         price=int(price),
         image_url=image_url,
         is_available=is_available,
-        size_details=size_details
+        size_details=size_details,
+        store_id=store_id,
+        categories=categories
     )
     db.session.add(new_prod)
     db.session.flush()
@@ -221,6 +479,11 @@ def admin_update_product(email, product_id):
         return jsonify({'error': 'Product not found'}), 404
 
     data = request.get_json() or {}
+    target_store = data.get('store_id', product.store_id or 'absoluthings')
+    categories = data.get('categories', product.categories or []) if target_store == 'trinity' else []
+    if target_store == 'trinity' and (not isinstance(categories, list) or not categories or ('categories' in data and len(categories) != 1) or any(not isinstance(category, str) or category not in trinity_category_names() for category in categories)):
+        return jsonify({'error': 'Select a valid Trinity category'}), 400
+    product.categories = categories
     name = data.get('name')
     description = data.get('description')
     price = data.get('price')
@@ -241,6 +504,9 @@ def admin_update_product(email, product_id):
         product.is_available = bool(is_available)
     if size_details is not None:
         product.size_details = size_details.strip()
+    store_id = data.get('store_id')
+    if store_id is not None:
+        product.store_id = store_id.strip()
 
     if images is not None:
         # Ensure the primary image is always the first in the gallery
@@ -284,7 +550,7 @@ def join_waiting_list():
         return jsonify({'error': 'Pincode is required'}), 400
 
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': f'Product {product_id} does not exist'}), 404
 
     # Check if already joined
@@ -317,7 +583,7 @@ def create_direct_order():
         return jsonify({'error': 'Quantity must be at least 1'}), 400
 
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': f'Product {product_id} does not exist'}), 404
 
     # Generate unique order number
@@ -344,7 +610,7 @@ def create_direct_order():
 @app.route('/api/products/<product_id>/reviews', methods=['GET'])
 def get_reviews(product_id):
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': 'Product not found'}), 404
     reviews = Review.query.filter_by(product_id=product_id).order_by(Review.created_at.desc()).all()
     return jsonify([r.to_dict() for r in reviews]), 200
@@ -352,7 +618,7 @@ def get_reviews(product_id):
 @app.route('/api/products/<product_id>/reviews', methods=['POST'])
 def create_review(product_id):
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': 'Product not found'}), 404
 
     data = request.get_json() or {}
@@ -493,8 +759,8 @@ def verify_otp():
 @app.route('/api/orders', methods=['GET'])
 @token_required
 def get_orders(email):
-    waiting_entries = WaitingList.query.filter_by(email=email).all()
-    past_orders = PastOrder.query.filter_by(email=email).all()
+    waiting_entries = WaitingList.query.filter_by(email=email).join(Product).filter(Product.id.in_(storefront_products('absoluthings').with_entities(Product.id))).all()
+    past_orders = storefront_items(PastOrder, email, 'absoluthings').all()
     return jsonify({
         'waiting_list': [item.to_dict() for item in waiting_entries],
         'past_orders': [item.to_dict() for item in past_orders]
@@ -505,7 +771,7 @@ def get_orders(email):
 @app.route('/api/cart', methods=['GET'])
 @token_required
 def get_cart(email):
-    cart_items = CartItem.query.filter_by(email=email).all()
+    cart_items = storefront_items(CartItem, email, 'absoluthings').filter(CartItem.email == email).all()
     return jsonify([item.to_dict() for item in cart_items]), 200
 
 @app.route('/api/cart', methods=['POST'])
@@ -519,11 +785,11 @@ def add_to_cart(email):
         return jsonify({'error': 'Product ID and a positive quantity are required'}), 400
 
     product = db.session.get(Product, product_id)
-    if not product:
+    if not product or product.store_id not in ('absoluthings', None):
         return jsonify({'error': 'Product not found'}), 404
 
     # Check if item already in cart
-    item = CartItem.query.filter_by(email=email, product_id=product_id).first()
+    item = storefront_items(CartItem, email, 'absoluthings').filter(CartItem.product_id == product_id).first()
     if item:
         item.quantity += quantity
     else:
@@ -543,7 +809,7 @@ def update_cart_quantity(email):
     if not product_id or quantity < 0:
         return jsonify({'error': 'Product ID and a valid quantity are required'}), 400
 
-    item = CartItem.query.filter_by(email=email, product_id=product_id).first()
+    item = storefront_items(CartItem, email, 'absoluthings').filter(CartItem.product_id == product_id).first()
     if not item:
         return jsonify({'error': 'Item not found in cart'}), 404
 
@@ -555,7 +821,7 @@ def update_cart_quantity(email):
     db.session.commit()
     
     # Return updated cart
-    cart_items = CartItem.query.filter_by(email=email).all()
+    cart_items = storefront_items(CartItem, email, 'absoluthings').filter(CartItem.email == email).all()
     return jsonify([item.to_dict() for item in cart_items]), 200
 
 @app.route('/api/cart/remove', methods=['DELETE'])
@@ -567,7 +833,7 @@ def remove_from_cart(email):
     if not product_id:
         return jsonify({'error': 'Product ID is required'}), 400
 
-    item = CartItem.query.filter_by(email=email, product_id=product_id).first()
+    item = storefront_items(CartItem, email, 'absoluthings').filter(CartItem.product_id == product_id).first()
     if not item:
         return jsonify({'error': 'Item not found in cart'}), 404
 

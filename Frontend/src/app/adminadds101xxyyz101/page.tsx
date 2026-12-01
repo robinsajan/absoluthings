@@ -12,6 +12,8 @@ interface Product {
   images: string[];
   is_available: boolean;
   size_details: string;
+  store_id?: string;
+  categories?: string[];
 }
 
 export default function AdminPage() {
@@ -43,6 +45,13 @@ export default function AdminPage() {
   const [prodAvailable, setProdAvailable] = useState(true);
   const [prodPrimaryImage, setProdPrimaryImage] = useState("");
   const [prodGalleryImages, setProdGalleryImages] = useState<string[]>([]);
+  const [prodStoreId, setProdStoreId] = useState<"absoluthings" | "trinity">("absoluthings");
+  const [storeFilter, setStoreFilter] = useState<"all" | "absoluthings" | "trinity">("all");
+  const [categories, setCategories] = useState<string[]>([]);
+  const [prodCategory, setProdCategory] = useState("");
+  const [newCategory, setNewCategory] = useState("");
+  const [categoryError, setCategoryError] = useState("");
+  const [categorySaving, setCategorySaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [formSaving, setFormSaving] = useState(false);
 
@@ -103,14 +112,48 @@ export default function AdminPage() {
 
   const fetchProducts = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/products`);
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch(`${API_BASE_URL}/api/admin/products`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (res.ok) {
         const data = await res.json();
         setProducts(data);
+        await fetchCategories();
       }
     } catch (err) {
       console.error("Failed to fetch products", err);
     }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch(`${API_BASE_URL}/api/admin/trinity/categories`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Could not load Trinity categories.");
+      setCategories(await res.json());
+      setCategoryError("");
+    } catch (err) { setCategoryError(err instanceof Error ? err.message : "Could not load categories."); }
+  };
+
+  const createCategory = async () => {
+    setCategorySaving(true);
+    setCategoryError("");
+    try {
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch(`${API_BASE_URL}/api/admin/trinity/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name: newCategory.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not create category.");
+      setNewCategory("");
+      await fetchCategories();
+    } catch (err) { setCategoryError(err instanceof Error ? err.message : "Could not create category."); }
+    finally { setCategorySaving(false); }
   };
 
   const handleRequestOtp = async (e: React.FormEvent) => {
@@ -182,6 +225,7 @@ export default function AdminPage() {
   const startEdit = (product: Product) => {
     setSelectedProduct(product);
     setProdId(product.id);
+    setProdCategory(product.categories?.[0] || "");
     setProdName(product.name);
     setProdDesc(product.description || "");
     setProdPrice(product.price);
@@ -189,6 +233,7 @@ export default function AdminPage() {
     setProdAvailable(product.is_available);
     setProdPrimaryImage(product.image_url || "");
     setProdGalleryImages(product.images || []);
+    setProdStoreId((product.store_id as "absoluthings" | "trinity") || "absoluthings");
     setIsEditing(true);
     setIsAdding(false);
     setFormError("");
@@ -205,6 +250,8 @@ export default function AdminPage() {
     setProdAvailable(true);
     setProdPrimaryImage("");
     setProdGalleryImages([]);
+    setProdStoreId(storeFilter === "trinity" ? "trinity" : "absoluthings");
+    setProdCategory("");
     setIsAdding(true);
     setIsEditing(false);
     setFormError("");
@@ -254,6 +301,10 @@ export default function AdminPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
+    if (prodStoreId === "trinity" && !categories.includes(prodCategory)) {
+      setFormError("Select a Trinity category before saving.");
+      return;
+    }
     setFormSaving(true);
 
     const token = localStorage.getItem("auth_token");
@@ -266,6 +317,8 @@ export default function AdminPage() {
       is_available: prodAvailable,
       image_url: prodPrimaryImage,
       images: prodGalleryImages,
+      store_id: prodStoreId,
+      categories: prodStoreId === "trinity" ? [prodCategory] : [],
     };
 
     try {
@@ -587,13 +640,55 @@ export default function AdminPage() {
                 </button>
               </div>
 
+              {/* Store Filter Tabs */}
+              <div className="flex gap-2 mb-6 flex-wrap">
+                {(["all", "absoluthings", "trinity"] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setStoreFilter(f)}
+                    className={`font-button-text text-[12px] font-bold uppercase tracking-wider py-2 px-5 rounded-full border-[2px] border-ink-black transition-all cursor-pointer ${
+                      storeFilter === f
+                        ? "bg-ink-black text-paper-white shadow-none"
+                        : "bg-paper-white text-ink-black shadow-[2px_2px_0_0_#000] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5"
+                    }`}
+                  >
+                    {f === "all" ? "All Stores" : f === "absoluthings" ? "AbsoluThings" : "Trinity"}
+                    <span className="ml-1.5 bg-ink-black/10 px-1.5 py-0.5 rounded-full text-[10px]">
+                      {f === "all" ? products.length : products.filter((p) => (p.store_id || "absoluthings") === f).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {storeFilter === "trinity" && (
+                <div className="mb-6 border-[3px] border-amber-700 rounded-xl p-5 bg-amber-50">
+                  <h3 className="font-bold mb-3">Trinity Categories</h3>
+                  <div className="flex gap-3 flex-wrap">
+                    <input aria-label="New Trinity category" maxLength={100} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="New category name" className="border-2 rounded-lg p-2" />
+                    <button type="button" disabled={categorySaving || !newCategory.trim()} onClick={createCategory} className="bg-amber-700 text-white rounded-lg px-4 py-2 disabled:opacity-50">{categorySaving ? "Creating..." : "Create Category"}</button>
+                  </div>
+                  {categoryError && <p role="alert" className="text-red-700 mt-2">{categoryError}</p>}
+                  <p className="mt-3 text-sm">{categories.length ? categories.join(" · ") : "Create a category before adding Trinity products."}</p>
+                </div>
+              )}
+
               {/* Catalog Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {products.map((prod) => (
+                {products
+                  .filter((p) => storeFilter === "all" || (p.store_id || "absoluthings") === storeFilter)
+                  .map((prod) => (
                   <div
                     key={prod.id}
                     className="border-[4px] border-ink-black bg-paper-white p-5 rounded-[32px] flex gap-5 shadow-[8px_8px_0_0_#000000] hover:shadow-[4px_4px_0_0_#000000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden"
                   >
+                    {/* Store badge */}
+                    <span className={`absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                      (prod.store_id || "absoluthings") === "trinity"
+                        ? "bg-amber-100 border-amber-400 text-amber-800"
+                        : "bg-blue-100 border-blue-400 text-blue-800"
+                    }`}>
+                      {(prod.store_id || "absoluthings") === "trinity" ? "Trinity" : "AbsoluThings"}
+                    </span>
                     <div className="w-24 h-24 bg-surface-container border-2 border-ink-black rounded-2xl flex-shrink-0 relative overflow-hidden flex items-center justify-center p-1">
                       {prod.image_url ? (
                         <img
@@ -752,7 +847,55 @@ export default function AdminPage() {
                       </label>
                     </div>
 
+                    {/* Store Selector */}
                     <div className="flex flex-col gap-2">
+                      <label className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
+                        Display On Store
+                      </label>
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setProdStoreId("absoluthings")}
+                          className={`flex-1 py-3 px-4 rounded-xl border-[3px] border-ink-black font-button-text text-[13px] font-bold uppercase tracking-wide transition-all cursor-pointer ${
+                            prodStoreId === "absoluthings"
+                              ? "bg-ink-black text-paper-white shadow-none"
+                              : "bg-paper-white text-ink-black shadow-[3px_3px_0_0_#000] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5"
+                          }`}
+                        >
+                          AbsoluThings
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setProdStoreId("trinity")}
+                          className={`flex-1 py-3 px-4 rounded-xl border-[3px] font-button-text text-[13px] font-bold uppercase tracking-wide transition-all cursor-pointer ${
+                            prodStoreId === "trinity"
+                              ? "bg-amber-700 border-amber-700 text-white shadow-none"
+                              : "bg-amber-50 border-amber-700 text-amber-800 shadow-[3px_3px_0_0_#b45309] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5"
+                          }`}
+                        >
+                          ✝ Trinity
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-on-surface-variant font-body-md">
+                        {prodStoreId === "trinity"
+                          ? "This product will appear only on the Trinity sacred decor storefront."
+                          : "This product will appear only on the AbsoluThings storefront."}
+                      </p>
+                    </div>
+
+
+                    <div className="flex flex-col gap-2">
+                      {prodStoreId === "trinity" && (
+                        <div className="flex flex-col gap-2 mb-4">
+                          <label htmlFor="prod-category" className="font-bold">Trinity Category *</label>
+                          <select id="prod-category" required value={prodCategory} onChange={(e) => setProdCategory(e.target.value)} className="border-[3px] border-ink-black rounded-xl px-4 py-3">
+                            <option value="">Select a category</option>
+                            {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+                          </select>
+                          <p className="text-sm">Create categories in the Trinity tab before assigning products.</p>
+                          {categoryError && <p role="alert" className="text-red-700">{categoryError}</p>}
+                        </div>
+                      )}
                       <label htmlFor="prod-desc" className="font-label-bold text-[14px] font-bold uppercase text-ink-black">
                         Product Description
                       </label>

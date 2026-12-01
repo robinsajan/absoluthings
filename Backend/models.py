@@ -3,6 +3,11 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+class TrinityCategory(db.Model):
+    __tablename__ = 'trinity_categories'
+    name = db.Column(db.String(100), primary_key=True)
+
+
 class Product(db.Model):
     __tablename__ = 'products'
     id = db.Column(db.String(50), primary_key=True)  # e.g., 'thing-001'
@@ -13,6 +18,10 @@ class Product(db.Model):
     is_available = db.Column(db.Boolean, default=False, nullable=False)  # True = Order Now, False = Waiting List
     size_details = db.Column(db.String(100))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    # Additive storefront fields (Technical Specification Section 2.1)
+    store_id = db.Column(db.String(50), default='absoluthings', nullable=True)
+    categories = db.Column(db.JSON, default=list, nullable=True)
+    customization_schema = db.Column(db.JSON, default=dict, nullable=True)
 
     # Relationship to get all secondary images
     images = db.relationship('ProductImage', backref='product', cascade='all, delete-orphan', lazy=True)
@@ -30,6 +39,9 @@ class Product(db.Model):
             'image_url': self.image_url,
             'is_available': self.is_available,
             'size_details': self.size_details,
+            'store_id': self.store_id or 'absoluthings',
+            'categories': self.categories or [],
+            'customization_schema': self.customization_schema or {},
             'images': imgs,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
@@ -76,6 +88,9 @@ class CartItem(db.Model):
     email = db.Column(db.String(120), nullable=False)
     product_id = db.Column(db.String(50), db.ForeignKey('products.id'), nullable=False)
     quantity = db.Column(db.Integer, nullable=False, default=1)
+    # Additive storefront fields
+    store_id = db.Column(db.String(50), default='absoluthings', nullable=True)
+    custom_engraving_data = db.Column(db.JSON, default=dict, nullable=True)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # Relationship to easily fetch product details with cart item
@@ -87,6 +102,8 @@ class CartItem(db.Model):
             'email': self.email,
             'product_id': self.product_id,
             'quantity': self.quantity,
+            'store_id': self.store_id or 'absoluthings',
+            'custom_engraving_data': self.custom_engraving_data or {},
             'updated_at': self.updated_at.isoformat() if self.updated_at else None,
             'product': self.product.to_dict() if self.product else None
         }
@@ -109,6 +126,9 @@ class PastOrder(db.Model):
     pincode = db.Column(db.String(10), nullable=False)
     status = db.Column(db.String(50), default='Processing')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    # Additive storefront tracking
+    store_id = db.Column(db.String(50), default='absoluthings', nullable=True)
+    custom_engraving_data = db.Column(db.JSON, default=dict, nullable=True)
 
     product = db.relationship('Product', backref='past_orders')
 
@@ -121,6 +141,8 @@ class PastOrder(db.Model):
             'quantity': self.quantity,
             'pincode': self.pincode,
             'status': self.status,
+            'store_id': self.store_id or 'absoluthings',
+            'custom_engraving_data': self.custom_engraving_data or {},
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'product': self.product.to_dict() if self.product else None
         }

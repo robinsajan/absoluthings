@@ -408,6 +408,25 @@ def admin_trinity_categories(email):
     return jsonify(trinity_category_names()), 200
 
 
+@app.route('/api/admin/trinity/categories', methods=['DELETE'])
+@admin_required
+def admin_delete_trinity_category(email):
+    name = (request.get_json() or {}).get('name')
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({'error': 'Category name is required'}), 400
+    name = name.strip()
+    if name not in trinity_category_names():
+        return jsonify({'error': 'Category not found'}), 404
+    assigned = [product for product in storefront_products('trinity').all() if name in (product.categories or [])]
+    if assigned:
+        return jsonify({'error': f'Move the {len(assigned)} assigned product(s) to another category before deleting this category.'}), 409
+    category = db.session.get(TrinityCategory, name)
+    if category:
+        db.session.delete(category)
+        db.session.commit()
+    return jsonify({'message': 'Category deleted'}), 200
+
+
 @app.route('/api/admin/products', methods=['GET'])
 @admin_required
 def admin_get_products(email):

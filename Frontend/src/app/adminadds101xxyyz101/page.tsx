@@ -51,6 +51,7 @@ export default function AdminPage() {
   const [prodCategory, setProdCategory] = useState("");
   const [newCategory, setNewCategory] = useState("");
   const [categoryError, setCategoryError] = useState("");
+  const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
   const [categorySaving, setCategorySaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [formSaving, setFormSaving] = useState(false);
@@ -154,6 +155,25 @@ export default function AdminPage() {
       await fetchCategories();
     } catch (err) { setCategoryError(err instanceof Error ? err.message : "Could not create category."); }
     finally { setCategorySaving(false); }
+  };
+
+  const deleteCategory = async (name: string) => {
+    if (!window.confirm(`Delete category "${name}"? Products must be moved to another category first.`)) return;
+    setDeletingCategory(name);
+    setCategoryError("");
+    try {
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch(`${API_BASE_URL}/api/admin/trinity/categories`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not delete category.");
+      if (prodCategory === name) setProdCategory("");
+      await fetchCategories();
+    } catch (err) { setCategoryError(err instanceof Error ? err.message : "Could not delete category."); }
+    finally { setDeletingCategory(null); }
   };
 
   const handleRequestOtp = async (e: React.FormEvent) => {
@@ -668,7 +688,17 @@ export default function AdminPage() {
                     <button type="button" disabled={categorySaving || !newCategory.trim()} onClick={createCategory} className="bg-amber-700 text-white rounded-lg px-4 py-2 disabled:opacity-50">{categorySaving ? "Creating..." : "Create Category"}</button>
                   </div>
                   {categoryError && <p role="alert" className="text-red-700 mt-2">{categoryError}</p>}
-                  <p className="mt-3 text-sm">{categories.length ? categories.join(" · ") : "Create a category before adding Trinity products."}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {categories.map((category) => (
+                      <span key={category} className="inline-flex items-center gap-2 rounded-full border border-amber-700 bg-white px-3 py-1 text-sm">
+                        {category}
+                        <button type="button" aria-label={`Delete category ${category}`} title="Delete category" disabled={deletingCategory !== null || categorySaving} onClick={() => deleteCategory(category)} className="inline-flex items-center justify-center rounded-full w-7 h-7 text-lg text-red-700 hover:bg-red-50 disabled:opacity-50">
+                          {deletingCategory === category ? "…" : "×"}
+                        </button>
+                      </span>
+                    ))}
+                    {!categories.length && <p className="text-sm">Create a category before adding Trinity products.</p>}
+                  </div>
                 </div>
               )}
 

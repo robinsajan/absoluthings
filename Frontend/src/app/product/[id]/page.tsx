@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
+import { StudioHeader, StudioFooter } from "../../../components/studio-shell";
 
 interface Product {
   id: string;
@@ -99,7 +100,7 @@ export default function ProductDetailPage({ params }: PageProps) {
 
   // UI
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
 
   // Waitlist modal
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
@@ -393,137 +394,23 @@ export default function ProductDetailPage({ params }: PageProps) {
       ? Math.round(reviews.reduce((s, r) => s + r.rating, 0) / reviews.length)
       : 0;
 
-  if (loading) {
-    return (
-      <div className="bg-background text-on-background min-h-screen flex items-center justify-center font-body-md">
-        <p className="font-label-bold text-[14px] font-bold animate-pulse uppercase tracking-[0.2em] text-ink-black">
-          Loading Product Details...
-        </p>
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div className="bg-background text-on-background min-h-screen flex flex-col items-center justify-center font-body-md p-6 text-center">
-        <h2 className="font-headline-lg text-[32px] font-black uppercase text-ink-black mb-4">Product Not Found</h2>
-        <p className="font-body-md text-[16px] text-on-surface-variant max-w-md mb-8">
-          The product you are looking for does not exist or has been removed.
-        </p>
-        <a
-          href="/"
-          className="bg-primary-container text-ink-black font-button-text text-[14px] font-extrabold uppercase px-6 py-3 rounded-full border-[3px] border-ink-black shadow-[4px_4px_0_0_#000000] hover:shadow-[0_0_0_0_#000000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200"
-        >
-          Return to Catalog
-        </a>
-      </div>
-    );
+  if (loading || !product) {
+return <div className="precision-site storefront-page"><StudioHeader active="products"/><main className="studio-main"><div className="studio-datum"><a href="/products">← Object collection</a><span>Object details</span></div><section className="store-empty chamfer" role="status"><span className="eyebrow">{loading ? "Object / Loading" : "Object / Unavailable"}</span><h1>{loading ? "Resolving the details…" : "This object is out of reach."}</h1><p>{loading ? "Loading images and specifications." : "We couldn’t load this object. It may be unavailable, or the studio connection may be temporarily offline."}</p>{!loading && <a className="studio-button" href="/products">Back to the collection ↗</a>}</section></main><StudioFooter/></div>;
   }
 
   return (
-    <div className="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+    <div className="precision-site storefront-page detail-page">
 
-      {/* ── Header ── */}
-      <header className="fixed top-0 w-full z-50 bg-paper-white border-b-[4px] border-ink-black">
-        <div className="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop flex items-center justify-between">
-          {/* Logo */}
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-primary-container border-2 border-ink-black rounded-lg shadow-[2px_2px_0_0_#000000] flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-ink-black">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            <span className="font-headline-md text-[20px] font-extrabold uppercase tracking-tighter text-ink-black">absoluThings</span>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-gutter">
-            <a href="/" className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors">
-              Shop
-            </a>
-            <a href="/custom" className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors">
-              Custom
-            </a>
-            <a
-              href="https://www.instagram.com/theabsoluthings/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors"
-            >
-              Instagram
-            </a>
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative w-12 h-12 bg-secondary-container border-2 border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] flex items-center justify-center hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
-              aria-label="View Orders"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-secondary-container">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-              {(waitingList.length + pastOrders.length) > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-ink-black text-paper-white font-label-bold text-[9px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm">
-                  {waitingList.length + pastOrders.length}
-                </span>
-              )}
-            </button>
-          </nav>
-
-          {/* Mobile hamburger & cart */}
-          <div className="flex md:hidden items-center gap-3">
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative w-12 h-12 bg-secondary-container border-2 border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] flex items-center justify-center hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
-              aria-label="View Orders"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-secondary-container">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-              {(waitingList.length + pastOrders.length) > 0 && (
-                <span className="absolute -top-1 -right-1 bg-ink-black text-paper-white font-label-bold text-[8px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-bold shadow-sm">
-                  {waitingList.length + pastOrders.length}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-ink-black p-1 text-[24px]"
-              aria-label="Toggle Menu"
-            >
-              {isMobileMenuOpen ? "×" : "☰"}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden w-full bg-paper-white border-t-[4px] border-ink-black animate-fade-in">
-            <div className="flex flex-col px-margin-mobile py-6 gap-4">
-              <a href="/" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Shop
-              </a>
-              <a href="/custom" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Custom Printing
-              </a>
-              <a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer" className="font-button-text text-[14px] font-extrabold uppercase py-2 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Instagram
-              </a>
-            </div>
-          </div>
-        )}
-      </header>
+      <StudioHeader active="products" onOrders={() => setIsCartOpen(true)} orderCount={waitingList.length + pastOrders.length} />
 
       {/* ── Main Content ── */}
-      <main className="flex-grow pt-28 pb-16 bg-background">
-        <div className="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
-          <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 pt-8">
+      <main className="studio-main detail-main"><div className="studio-datum"><a href="/products">← Object collection</a><span>Object / {product.id}</span></div>
+        <div className="detail-content">
+          <div className="detail-layout">
 
             {/* Gallery Side */}
-            <div className="w-full lg:w-7/12 flex flex-col gap-4">
-              <div className="relative w-full aspect-4/3 bg-surface-container-high border-[4px] border-ink-black rounded-[32px] overflow-hidden shadow-[8px_8px_0_0_#000000] p-4 flex items-center justify-center">
+            <div className="detail-gallery">
+              <div className="detail-gallery-main chamfer">
                 <img
                   src={product.images[activeImageIndex] || product.image_url}
                   alt={product.name}
@@ -564,7 +451,7 @@ export default function ProductDetailPage({ params }: PageProps) {
             </div>
 
             {/* Info Side */}
-            <div className="w-full lg:w-5/12 flex flex-col py-2 bg-primary-container/20 border-[4px] border-ink-black rounded-[32px] p-8 shadow-[8px_8px_0_0_#000000]">
+            <div className="detail-information chamfer">
               <span className="font-label-bold text-[12px] font-bold text-secondary-container uppercase mb-3">
                 Series / {product.id}
               </span>
@@ -734,31 +621,8 @@ export default function ProductDetailPage({ params }: PageProps) {
         </div>
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="w-full bg-primary-container border-t-[4px] border-ink-black py-stack-lg mt-auto">
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-lg items-center text-center lg:text-left">
-            <div className="flex flex-col gap-2">
-              <span className="font-headline-lg text-[40px] font-extrabold uppercase text-ink-black leading-none">Stay Curious</span>
-              <p className="font-body-md text-[16px] text-on-primary-container">Crafting precision for digital makers.</p>
-            </div>
-            <div className="flex justify-center">
-              <a
-                href="https://www.instagram.com/theabsoluthings/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-button-text text-[14px] font-extrabold uppercase text-ink-black border-[3px] border-ink-black px-6 py-3 rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all bg-paper-white"
-              >
-                Instagram ↗
-              </a>
-            </div>
-            <div className="flex flex-col gap-2 lg:items-end">
-              <span className="font-label-bold text-[14px] font-bold uppercase bg-ink-black text-paper-white px-4 py-2 rounded-full">© 2026 absoluThings</span>
-              <span className="text-ink-black/60 text-[12px]">All Rights Reserved / Global Workshop</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <StudioFooter/>
+
 
       {/* ── Cart / Orders Drawer ── */}
       {isCartOpen && (

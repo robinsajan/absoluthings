@@ -32,6 +32,8 @@ interface PastOrder {
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function Home() {
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [waitingList, setWaitingList] = useState<WaitingListEntry[]>([]);
   const [pastOrders, setPastOrders] = useState<PastOrder[]>([]);
@@ -74,18 +76,6 @@ export default function Home() {
     setTimeout(() => setToastVisible(false), 5000);
   };
 
-  // Hero Image Scroller state
-  const [heroImageIndex, setHeroImageIndex] = useState(0);
-
-  // Auto-scroll hero images
-  useEffect(() => {
-    if (products.length === 0) return;
-    const interval = setInterval(() => {
-      setHeroImageIndex((prev) => (prev + 1) % products.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [products]);
-
   // Load products and local session
   useEffect(() => {
     fetchProducts();
@@ -110,14 +100,18 @@ export default function Home() {
   }, [isAuthenticated, userEmail]);
 
   const fetchProducts = async () => {
+    setProductsLoading(true);
+    setProductsError(false);
     try {
       const res = await fetch(`${API_BASE_URL}/api/products`);
       if (res.ok) {
         const data = await res.json();
         setProducts(data);
-      }
-    } catch (err) {
-      console.error("Error fetching products:", err);
+      } else { setProductsError(true); }
+    } catch {
+      setProductsError(true);
+    } finally {
+      setProductsLoading(false);
     }
   };
 
@@ -309,214 +303,23 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+    <div className="precision-site bg-background text-on-background min-h-screen flex flex-col font-body-md">
 
-      {/* ── Header ── */}
-      <header className="fixed top-0 w-full z-50 bg-paper-white border-b-[4px] border-ink-black">
-        <div className="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop flex items-center justify-between">
-          {/* Logo */}
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-primary-container border-2 border-ink-black rounded-lg shadow-[2px_2px_0_0_#000000] flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-ink-black">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            <span className="font-headline-md text-[20px] font-extrabold uppercase tracking-tighter text-ink-black">absoluThings</span>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-gutter">
-            <a
-              href="#catalog"
-              className="font-button-text text-[14px] font-extrabold uppercase bg-primary-container text-ink-black px-4 py-2 rounded-full border-2 border-ink-black shadow-[4px_4px_0_0_#000000] transition-all hover:shadow-[2px_2px_0_0_#000000] hover:translate-x-0.5 hover:translate-y-0.5"
-            >
-              Shop
-            </a>
-            <a
-              href="/products"
-              className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors"
-            >
-              Products
-            </a>
-            <a
-              href="/custom"
-              className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors"
-            >
-              Custom
-            </a>
-            <a
-              href="https://www.instagram.com/theabsoluthings/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-button-text text-[14px] font-extrabold uppercase text-ink-black hover:text-secondary-container transition-colors"
-            >
-              Instagram
-            </a>
-          </nav>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-stack-sm">
-            {/* Cart/Orders Button */}
-            <button
-              id="cart-btn"
-              onClick={() => setIsCartOpen(true)}
-              className="relative w-12 h-12 bg-secondary-container border-2 border-ink-black rounded-full shadow-[4px_4px_0_0_#000000] flex items-center justify-center hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
-              aria-label="View Orders"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-on-secondary-container">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-              {(waitingList.length + pastOrders.length) > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-ink-black text-paper-white font-label-bold text-[9px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm">
-                  {waitingList.length + pastOrders.length}
-                </span>
-              )}
-            </button>
-
-            {/* Mobile hamburger */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden text-ink-black hover:text-secondary transition-colors p-1 text-[24px]"
-              aria-label="Toggle Menu"
-            >
-              {isMobileMenuOpen ? "×" : "☰"}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden w-full bg-paper-white border-t-[4px] border-ink-black animate-fade-in">
-            <div className="flex flex-col px-margin-mobile py-6 gap-4">
-              <a href="#catalog" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Shop
-              </a>
-              <a href="/products" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Products
-              </a>
-              <a href="/custom" className="font-button-text text-[14px] font-extrabold uppercase py-2 border-b-2 border-ink-black/10 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Custom Printing
-              </a>
-              <a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer" className="font-button-text text-[14px] font-extrabold uppercase py-2 text-ink-black hover:text-secondary-container" onClick={() => setIsMobileMenuOpen(false)}>
-                Instagram
-              </a>
-            </div>
-          </div>
-        )}
+      <header className="studio-header">
+        <a href="/" className="studio-brand">Absoluthings<span>3D PRINTING / DESIGN STUDIO</span></a>
+        <nav aria-label="Main navigation" className={isMobileMenuOpen ? "studio-nav is-open" : "studio-nav"}><a href="#catalog" onClick={() => setIsMobileMenuOpen(false)}>01 / Our objects</a><a href="#process" onClick={() => setIsMobileMenuOpen(false)}>02 / The process</a><a href="/custom">Custom work ↗</a></nav>
+        <div className="header-actions"><button onClick={() => setIsCartOpen(true)}>Orders [{waitingList.length + pastOrders.length}]</button><button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>{isMobileMenuOpen ? "Close −" : "Menu +"}</button></div>
       </header>
-
-      {/* ── Main Content ── */}
-      <main className="flex-grow pt-20 bg-background">
-
-        {/* ── Hero Section ── */}
-        <section className="relative w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop py-stack-lg mt-stack-md">
-          <div className="relative bg-tertiary-container rounded-[48px] border-[4px] border-ink-black shadow-[12px_12px_0_0_#000000] p-stack-md lg:p-[80px] overflow-hidden flex flex-col items-center text-center">
-            {/* Decorative circles */}
-            <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary-container rounded-full border-[4px] border-ink-black mix-blend-multiply opacity-80 pointer-events-none"></div>
-            <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-mint-green rounded-full border-[4px] border-ink-black mix-blend-multiply opacity-80 pointer-events-none"></div>
-
-            <div className="relative z-10 flex flex-col gap-stack-sm items-center max-w-3xl">
-              <span className="font-label-bold text-[14px] font-bold uppercase bg-ink-black text-paper-white px-4 py-2 rounded-full border-[2px] border-ink-black shadow-[4px_4px_0_0_#000000] inline-block mb-4">
-                Precision 3D Printing
-              </span>
-              <h1 className="font-headline-xl text-[48px] lg:text-[80px] leading-[0.9] font-black text-ink-black uppercase mix-blend-hard-light relative">
-                Precision <br />
-                <span className="text-paper-white drop-shadow-[4px_4px_0_#000000]">meets</span> <br />
-                Play.
-              </h1>
-              <p className="font-body-lg text-[18px] text-on-tertiary-container mt-6 mb-8 max-w-lg font-medium leading-relaxed">
-                Crafting precision for digital makers through a lens of tactile, physical toy-like aesthetics.
-              </p>
-              <a
-                href="#catalog"
-                className="group relative inline-flex items-center justify-center font-button-text text-[16px] font-extrabold uppercase bg-primary-container text-ink-black px-8 py-4 rounded-full border-[4px] border-ink-black shadow-[8px_8px_0_0_#000000] hover:shadow-[0px_0px_0_0_#000000] hover:translate-x-[8px] hover:translate-y-[8px] transition-all duration-200 cursor-pointer"
-              >
-                Explore the Catalog
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="ml-2 group-hover:rotate-45 transition-transform duration-200">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Featured Quote ── */}
-        <section className="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop py-stack-lg">
-          <div className="flex flex-col items-center justify-center text-center gap-6 max-w-4xl mx-auto">
-            <div className="text-[80px] leading-none font-black font-headline-xl text-secondary-container h-10 overflow-visible opacity-50 select-none">&ldquo;</div>
-            <h2 className="font-headline-lg text-[32px] md:text-[40px] font-extrabold text-ink-black leading-tight">
-              &ldquo;Precision is the bridge between the digital void and physical permanence.&rdquo;
-            </h2>
-            <div className="flex items-center gap-4 mt-4">
-              <div className="w-12 h-[4px] bg-ink-black"></div>
-              <span className="font-label-bold text-[14px] font-bold uppercase text-ink-black bg-surface-container-high px-4 py-2 border-[2px] border-ink-black rounded-full shadow-[2px_2px_0_0_#000000]">ChatGPT</span>
-              <div className="w-12 h-[4px] bg-ink-black"></div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Service Pillars ── */}
-        <section className="w-full bg-surface-container-low border-y-[4px] border-ink-black py-stack-lg">
-          <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
-            <div className="flex flex-col items-center mb-stack-md text-center">
-              <span className="font-label-bold text-[14px] font-bold uppercase text-on-surface-variant bg-surface-variant px-4 py-1 rounded-full border-[2px] border-ink-black shadow-[2px_2px_0_0_#000000] mb-4">Our Process</span>
-              <h3 className="font-headline-lg text-[24px] lg:text-[40px] font-extrabold uppercase text-ink-black">How We Make It</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-stack-sm lg:gap-gutter">
-              {/* Pillar 1 */}
-              <div className="group bg-primary-fixed border-[4px] border-ink-black rounded-[32px] p-8 shadow-[8px_8px_0_0_#000000] hover:-translate-y-2 hover:shadow-[12px_12px_0_0_#000000] transition-all duration-300 relative overflow-hidden flex flex-col h-full">
-                <div className="absolute -right-4 -top-4 text-[120px] font-black font-headline-xl text-ink-black opacity-10 select-none group-hover:scale-110 transition-transform leading-none">01</div>
-                <div className="w-16 h-16 bg-paper-white border-[4px] border-ink-black rounded-2xl shadow-[4px_4px_0_0_#000000] flex items-center justify-center mb-6 z-10">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ink-black">
-                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                  </svg>
-                </div>
-                <div className="flex flex-col flex-grow z-10 gap-2">
-                  <span className="font-label-bold text-[14px] font-bold uppercase text-on-primary-fixed">Ideation</span>
-                  <h4 className="font-headline-md text-[24px] font-bold uppercase text-ink-black mb-2">Digital to Physical</h4>
-                  <p className="font-body-md text-[16px] text-on-primary-fixed-variant leading-relaxed">Simply bring your designs or choose your parameters, and we take care of moving it seamlessly from a screen into your hands.</p>
-                </div>
-              </div>
-              {/* Pillar 2 */}
-              <div className="group bg-tertiary-fixed border-[4px] border-ink-black rounded-[32px] p-8 shadow-[8px_8px_0_0_#000000] hover:-translate-y-2 hover:shadow-[12px_12px_0_0_#000000] transition-all duration-300 relative overflow-hidden flex flex-col h-full">
-                <div className="absolute -right-4 -top-4 text-[120px] font-black font-headline-xl text-ink-black opacity-10 select-none group-hover:scale-110 transition-transform leading-none">02</div>
-                <div className="w-16 h-16 bg-paper-white border-[4px] border-ink-black rounded-2xl shadow-[4px_4px_0_0_#000000] flex items-center justify-center mb-6 z-10">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ink-black">
-                    <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
-                  </svg>
-                </div>
-                <div className="flex flex-col flex-grow z-10 gap-2">
-                  <span className="font-label-bold text-[14px] font-bold uppercase text-on-tertiary-fixed">Craft</span>
-                  <h4 className="font-headline-md text-[24px] font-bold uppercase text-ink-black mb-2">Clean, Crisp Finishes</h4>
-                  <p className="font-body-md text-[16px] text-on-tertiary-fixed-variant leading-relaxed">We focus on exceptional execution. Every single item is printed with close care so that the final object looks smooth and handles beautifully.</p>
-                </div>
-              </div>
-              {/* Pillar 3 */}
-              <div className="group bg-secondary-fixed border-[4px] border-ink-black rounded-[32px] p-8 shadow-[8px_8px_0_0_#000000] hover:-translate-y-2 hover:shadow-[12px_12px_0_0_#000000] transition-all duration-300 relative overflow-hidden flex flex-col h-full">
-                <div className="absolute -right-4 -top-4 text-[120px] font-black font-headline-xl text-ink-black opacity-10 select-none group-hover:scale-110 transition-transform leading-none">03</div>
-                <div className="w-16 h-16 bg-paper-white border-[4px] border-ink-black rounded-2xl shadow-[4px_4px_0_0_#000000] flex items-center justify-center mb-6 z-10">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-ink-black">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
-                  </svg>
-                </div>
-                <div className="flex flex-col flex-grow z-10 gap-2">
-                  <span className="font-label-bold text-[14px] font-bold uppercase text-on-secondary-fixed">Purpose</span>
-                  <h4 className="font-headline-md text-[24px] font-bold uppercase text-ink-black mb-2">Built for Utility</h4>
-                  <p className="font-body-md text-[16px] text-on-secondary-fixed-variant leading-relaxed">Whether you are trying to make a highly useful organizational holder or custom structural piece, we emphasize everyday real-world utility.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
+      <main className="studio-main">
+        <div className="studio-datum" aria-hidden="true"><span>Absoluthings / Object studies</span><span>Form · Detail · Function</span></div>
+        <section className="studio-hero" aria-labelledby="hero-title"><div className="hero-copy chamfer"><div className="eyebrow ruled">+ Precision in practice</div><h1 id="hero-title">Considered design.<br/>Made tangible.</h1><p>From digital dimensions to physical objects.<br/>3D printed with purpose, down to the last detail.</p><div className="hero-bottom"><a href="#catalog" className="studio-button">Explore the catalog <span>↗</span></a><span className="micro">Digital → Physical</span></div></div><div className="hero-art chamfer"><div className="eyebrow ruled">Form study / 001 <span>XYZ</span></div><div className="drawing-frame"><svg viewBox="0 0 300 240" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true"><path d="M15 28V16h12M273 16h12v12M15 212v12h12M273 224h12v-12" opacity=".6"/><ellipse cx="150" cy="110" rx="100" ry="100"/><ellipse cx="150" cy="118" rx="91" ry="91"/><ellipse cx="150" cy="126" rx="82" ry="82"/><ellipse cx="150" cy="134" rx="73" ry="73"/><ellipse cx="150" cy="142" rx="64" ry="64"/><ellipse cx="150" cy="150" rx="55" ry="55"/><ellipse cx="150" cy="158" rx="46" ry="46"/><ellipse cx="150" cy="166" rx="37" ry="37"/><ellipse cx="150" cy="174" rx="28" ry="28"/></svg></div><div className="art-caption micro"><span>[ + ]</span><span>From dimension to object.</span><span>[ + ]</span></div></div></section>
+        <section className="studio-manifesto chamfer"><span className="eyebrow">+ The philosophy</span><blockquote>“Precision is the bridge between the digital void<br className="desktop-break"/> and physical permanence.”</blockquote><span className="micro">Built by Absoluthings</span></section>
+        <section id="process" className="studio-section"><div className="section-heading"><div><span className="eyebrow">02 / Our process</span><h2>How we make it</h2></div><span className="micro">01 — 03</span></div><div className="process-grid"><article className="process-card chamfer"><span className="eyebrow">01 / Translate</span><h3>Digital to physical</h3><div className="process-drawing drawing-frame"><svg viewBox="0 0 300 240" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true"><path d="M15 28V16h12M273 16h12v12M15 212v12h12M273 224h12v-12" opacity=".6"/><ellipse cx="150" cy="110" rx="100" ry="100"/><ellipse cx="150" cy="118" rx="91" ry="91"/><ellipse cx="150" cy="126" rx="82" ry="82"/><ellipse cx="150" cy="134" rx="73" ry="73"/><ellipse cx="150" cy="142" rx="64" ry="64"/><ellipse cx="150" cy="150" rx="55" ry="55"/><ellipse cx="150" cy="158" rx="46" ry="46"/><ellipse cx="150" cy="166" rx="37" ry="37"/><ellipse cx="150" cy="174" rx="28" ry="28"/></svg></div><p>Design begins in dimensions. We turn precise digital models into physical objects, layer by considered layer.</p></article><article className="process-card chamfer"><span className="eyebrow">02 / Refine</span><h3>Clean, crisp finishes</h3><div className="process-drawing drawing-frame"><svg viewBox="0 0 300 240" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true"><path d="M15 28V16h12M273 16h12v12M15 212v12h12M273 224h12v-12" opacity=".6"/><path d="M150 22 L45 200 L255 200 Z"/><path d="M150 22 L57 195 L255 200 Z"/><path d="M150 22 L69 190 L255 200 Z"/><path d="M150 22 L81 185 L255 200 Z"/><path d="M150 22 L93 180 L255 200 Z"/><path d="M150 22 L105 175 L255 200 Z"/><path d="M150 22 L117 170 L255 200 Z"/><path d="M150 22 L129 165 L255 200 Z"/><path d="M150 22 L141 160 L255 200 Z"/></svg></div><p>Every contour matters. Thoughtful print settings and careful finishing bring clarity to every surface.</p></article><article className="process-card chamfer"><span className="eyebrow">03 / Purpose</span><h3>Built for utility</h3><div className="process-drawing drawing-frame"><svg viewBox="0 0 300 240" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true"><path d="M15 28V16h12M273 16h12v12M15 212v12h12M273 224h12v-12" opacity=".6"/><circle cx="150" cy="93" r="57"/><circle cx="117" cy="150" r="57"/><circle cx="183" cy="150" r="57"/></svg></div><p>Objects that earn their place. Designed to be useful, made to be handled, and built for the everyday.</p></article></div></section>
         {/* ── Product Catalog Teaser ── */}
         <section id="catalog" className="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop py-stack-lg">
           <div className="flex flex-col md:flex-row justify-between items-end mb-stack-md gap-4 border-b-[4px] border-ink-black pb-8">
             <div className="flex flex-col gap-2">
-              <span className="font-label-bold text-[14px] font-bold uppercase text-secondary-container">Creations Preview</span>
+              <span className="font-label-bold text-[14px] font-bold uppercase text-secondary-container">03 / Selected objects</span>
               <h2 className="font-headline-lg text-[40px] font-extrabold uppercase text-ink-black leading-tight">Featured Series</h2>
             </div>
             <a
@@ -527,7 +330,9 @@ export default function Home() {
             </a>
           </div>
 
-          {products.length === 0 ? (
+          {!productsLoading && products.length === 0 ? (
+            <div className="catalog-empty chamfer"><span className="eyebrow">{productsError ? "Catalog temporarily unavailable" : "The next series is taking shape"}</span><p>{productsError ? "We couldn’t load the objects. Please try again shortly." : "Have something specific in mind? Let’s make it tangible."}</p>{productsError && <button className="studio-button" onClick={fetchProducts}>Try again ↗</button>} <a className="studio-button" href="/custom">Discuss a custom print ↗</a></div>
+          ) : productsLoading ? (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-gutter">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex flex-col bg-paper-white border-[3px] border-ink-black rounded-[20px] sm:rounded-[32px] shadow-[8px_8px_0_0_#000000] overflow-hidden animate-pulse">
@@ -787,32 +592,7 @@ export default function Home() {
 
       </main>
 
-      {/* ── Footer ── */}
-      <footer className="w-full bg-primary-container border-t-[4px] border-ink-black py-stack-lg">
-        <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin-desktop">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-stack-lg items-center text-center lg:text-left">
-            <div className="flex flex-col gap-2">
-              <span className="font-headline-lg text-[40px] font-extrabold uppercase text-ink-black leading-none">Stay Curious</span>
-              <p className="font-body-md text-[16px] text-on-primary-container">Crafting precision for digital makers.</p>
-            </div>
-            <div className="flex justify-center">
-              <a
-                href="https://www.instagram.com/theabsoluthings/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-button-text text-[14px] font-extrabold uppercase text-ink-black border-[3px] border-ink-black px-6 py-3 rounded-full shadow-[4px_4px_0_0_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all bg-paper-white"
-              >
-                Instagram ↗
-              </a>
-            </div>
-            <div className="flex flex-col gap-2 lg:items-end">
-              <span className="font-label-bold text-[14px] font-bold uppercase bg-ink-black text-paper-white px-4 py-2 rounded-full">© 2026 absoluThings</span>
-              <span className="text-ink-black/60 text-[12px]">All Rights Reserved / Global Workshop</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-
+      <footer className="studio-footer"><span>Precision / 3D printed</span><a href="https://www.instagram.com/theabsoluthings/" target="_blank" rel="noopener noreferrer">Follow the studio ↗</a><span>© {new Date().getFullYear()} Absoluthings</span></footer>
       {/* ── Cart / Orders Drawer ── */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-ink-black/40 backdrop-blur-sm">
